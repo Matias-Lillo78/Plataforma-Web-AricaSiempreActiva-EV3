@@ -9,6 +9,15 @@ def validar_pdf(archivo):
     if archivo.size > 2 * 1024 * 1024:
         raise forms.ValidationError('El archivo no puede pesar más de 2 MB')
 
+
+def validar_latitud(valor):
+    if valor is not None and not (-19.3 <= float(valor) <= -16.8):
+        raise forms.ValidationError('La ubicación debe estar en la Región de Arica y Parinacota o en Tacna')
+
+def validar_longitud(valor):
+    if valor is not None and not (-71.1 <= float(valor) <= -68.8):
+        raise forms.ValidationError('La ubicación debe estar en la Región de Arica y Parinacota o en Tacna')
+
 # Create your models here.
 class Gremio(models.Model):
     perfil = models.OneToOneField(Perfil, on_delete=models.CASCADE)
@@ -16,6 +25,8 @@ class Gremio(models.Model):
     contacto = models.CharField(max_length=100, blank=True)
     direccion = models.CharField(max_length=150, blank=True)
     sitio_web = models.CharField(max_length=150, blank=True)
+    latitud = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True, validators=[validar_latitud])
+    longitud = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True, validators=[validar_longitud])
 
     def verificado(self):
         
