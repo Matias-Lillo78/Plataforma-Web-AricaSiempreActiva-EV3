@@ -1826,3 +1826,533 @@ main {
         text-align: left;
     }
 }
+
+/* ===== Estadisticas del administrador ===== */
+.est-cuerpo {
+    padding-top: 2.5rem;
+    padding-bottom: 3rem;
+}
+
+.est-fecha {
+    background: #fff;
+    color: #4a5a68;
+    font-weight: 600;
+    font-size: .9rem;
+    padding: .5rem 1rem;
+    border-radius: 999px;
+    box-shadow: 0 4px 14px rgba(4,24,42,.06);
+}
+
+.est-aviso {
+    display: flex;
+    align-items: center;
+    gap: .8rem;
+    background: #fff7e6;
+    border: 1px solid #fce3a8;
+    color: #7a4e00;
+    border-radius: 14px;
+    padding: .9rem 1.2rem;
+    margin-bottom: 2.5rem;
+}
+
+.est-aviso i {
+    font-size: 1.2rem;
+}
+
+.est-aviso a {
+    margin-left: auto;
+    color: #c32d36;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.est-seccion {
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: #04182a;
+    margin-bottom: 1.2rem;
+    padding-left: .8rem;
+    border-left: 4px solid #c32d36;
+}
+
+.est-dato {
+    background: #fff;
+    border-radius: 18px;
+    padding: 1.4rem 1.5rem;
+    box-shadow: 0 6px 20px rgba(4,24,42,.07);
+    height: 100%;
+}
+
+.est-icono {
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    margin-bottom: .9rem;
+}
+
+.icono-verde {
+    background: #d6f0e0;
+    color: #157347;
+}
+
+.est-dato small {
+    display: block;
+    color: #6c7a86;
+    font-weight: 600;
+}
+
+.est-dato strong {
+    display: block;
+    font-size: 1.9rem;
+    font-weight: 800;
+    color: #04182a;
+    margin: .2rem 0;
+}
+
+.est-nota {
+    font-size: .85rem;
+    color: #8a96a0;
+}
+
+.est-panel {
+    background: #fff;
+    border-radius: 20px;
+    padding: 1.6rem 1.8rem;
+    box-shadow: 0 6px 20px rgba(4,24,42,.07);
+    height: 100%;
+}
+
+.est-panel h5 {
+    font-weight: 800;
+    color: #04182a;
+    margin-bottom: 1.4rem;
+}
+
+.est-panel h5 small {
+    font-size: .8rem;
+    font-weight: 600;
+    color: #8a96a0;
+    margin-left: .4rem;
+}
+
+.est-fila {
+    margin-bottom: 1.1rem;
+}
+
+.est-fila .progress {
+    height: 9px;
+    margin-top: .4rem;
+    border-radius: 999px;
+}
+
+.est-barra-roja {
+    background: #c32d36;
+}
+
+.est-barra-azul {
+    background: #126a7c;
+}
+
+/* barras verticales de las ganancias por mes */
+.est-meses {
+    display: flex;
+    align-items: flex-end;
+    gap: .6rem;
+    height: 240px;
+}
+
+.est-mes {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 100%;
+}
+
+.est-mes-valor {
+    font-size: .68rem;
+    color: #6c7a86;
+    height: 1.2rem;
+    white-space: nowrap;
+}
+
+.est-mes-barra {
+    flex: 1;
+    width: 100%;
+    background: #f3eee8;
+    border-radius: 10px;
+    display: flex;
+    align-items: flex-end;
+    overflow: hidden;
+}
+
+.est-mes-barra div {
+    width: 100%;
+    background: #c32d36;
+    border-radius: 10px;
+}
+
+.est-mes-nombre {
+    font-size: .8rem;
+    font-weight: 600;
+    color: #4a5a68;
+    margin-top: .5rem;
+}
+
+.est-ranking {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: .8rem 0;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.est-ranking:last-child {
+    border-bottom: 0;
+}
+
+.est-ranking strong {
+    display: block;
+    color: #04182a;
+}
+
+.est-ranking small {
+    color: #8a96a0;
+}
+
+.est-puesto {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: #fbf1e6;
+    color: #c32d36;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.est-valor {
+    font-weight: 800;
+    color: #04182a;
+    white-space: nowrap;
+}
+
+.est-valor small {
+    font-weight: 500;
+    color: #8a96a0;
+}
+
+.est-estrella {
+    width: 18px;
+    vertical-align: -2px;
+}
+
+.est-tabla th {
+    font-size: .8rem;
+    text-transform: uppercase;
+    color: #8a96a0;
+    background: #fbf1e6;
+    border: 0;
+}
+
+.est-tabla td {
+    border-color: #f0f0f0;
+}
+
+@media (max-width: 576px) {
+    .est-meses {
+        gap: .25rem;
+    }
+    .est-mes-valor {
+        display: none;
+    }
+}
+
+/* ===== Panel de administrador ===== */
+.panel-contador {
+    display: inline-block;
+    background: #c32d36;
+    color: #fff;
+    font-size: .85rem;
+    font-weight: 700;
+    padding: .15rem .6rem;
+    border-radius: 999px;
+    vertical-align: middle;
+    margin-left: .4rem;
+}
+
+.panel-badge {
+    display: inline-block;
+    font-size: .8rem;
+    font-weight: 700;
+    padding: .3rem .8rem;
+    border-radius: 999px;
+}
+
+.panel-badge-verde {
+    background: #d6f0e0;
+    color: #157347;
+}
+
+.panel-badge-gris {
+    background: #eceff1;
+    color: #566573;
+}
+
+.panel-categoria {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: .85rem 0;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.panel-categoria:first-child {
+    padding-top: 0;
+}
+
+.panel-categoria:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+}
+
+.panel-nueva {
+    background: #fbf1e6;
+    box-shadow: none;
+    border-left: 4px solid #c32d36;
+}
+
+.est-tabla td {
+    padding-top: .9rem;
+    padding-bottom: .9rem;
+}
+
+.panel-nueva.est-panel {
+    height: auto;
+}
+
+/* ===== Detalles de estadisticas ===== */
+.est-link {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+    border: 2px solid transparent;
+    transition: transform .15s ease, border-color .15s ease;
+}
+
+.est-link:hover {
+    color: inherit;
+    transform: translateY(-3px);
+    border-color: #c32d36;
+}
+
+.est-ver {
+    display: inline-block;
+    font-size: .85rem;
+    font-weight: 700;
+    color: #c32d36;
+    text-decoration: none;
+    margin-top: .8rem;
+}
+
+.est-panel-titulo {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    margin-bottom: 1.4rem;
+}
+
+.est-panel-titulo h5 {
+    margin-bottom: 0;
+}
+
+.est-panel-titulo .est-ver {
+    margin-top: 0;
+    white-space: nowrap;
+}
+
+.est-sube .est-icono {
+    background: #d6f0e0;
+    color: #157347;
+}
+
+.est-sube strong {
+    color: #157347;
+}
+
+.est-baja .est-icono {
+    background: #fbe3dd;
+    color: #c32d36;
+}
+
+.est-baja strong {
+    color: #c32d36;
+}
+
+.est-barra-amarilla {
+    background: #e0a100;
+}
+
+.est-tabla .progress {
+    height: 9px;
+    border-radius: 999px;
+}
+
+.est-link .est-ver {
+    display: block;
+}
+
+.est-tabla .font-monospace {
+    white-space: nowrap;
+}
+
+/* ===== Graficos de dona ===== */
+.dona {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    flex-wrap: wrap;
+}
+
+.dona-grafico {
+    position: relative;
+    width: 180px;
+    height: 180px;
+    flex-shrink: 0;
+    margin: 0 auto;
+}
+
+/* texto del centro del anillo */
+.dona-centro {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    pointer-events: none;
+}
+
+.dona-centro strong {
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: #04182a;
+    line-height: 1.1;
+}
+
+.dona-centro span {
+    font-size: .8rem;
+    color: #8a96a0;
+    max-width: 120px;
+}
+
+.dona-leyenda {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    flex: 1;
+    min-width: 240px;
+}
+
+.dona-leyenda li {
+    display: flex;
+    align-items: center;
+    gap: .7rem;
+    padding: .5rem .8rem;
+    border-radius: 12px;
+    transition: background .15s ease;
+}
+
+/* fila resaltada al pasar el mouse */
+.dona-leyenda li.activa {
+    background: #fbf1e6;
+}
+
+.dona-leyenda li.activa .dona-nombre {
+    font-weight: 700;
+}
+
+.dona-punto {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.dona-nombre {
+    flex: 1;
+    color: #04182a;
+}
+
+.dona-leyenda strong {
+    color: #04182a;
+}
+
+
+/* montos de dinero al centro: letra mas chica para que quepan */
+.dona-dinero .dona-centro strong {
+    font-size: 1rem;
+}
+
+/* ===== Graficos de semana y mes ===== */
+.est-grafico {
+    position: relative;
+    height: 300px;
+}
+
+.est-resumen {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 2.5rem;
+    background: #fbf1e6;
+    border-radius: 14px;
+    padding: 1rem 1.3rem;
+    margin-bottom: 1.6rem;
+}
+
+.est-resumen small {
+    display: block;
+    color: #8a96a0;
+    font-weight: 600;
+    font-size: .8rem;
+}
+
+.est-resumen strong {
+    color: #04182a;
+    font-size: 1.15rem;
+}
+
+.est-vacio {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: .4rem;
+    padding: 3rem 1rem;
+    color: #8a96a0;
+}
+
+.est-vacio i {
+    font-size: 2.2rem;
+    color: #c32d36;
+    background: #fbf1e6;
+    width: 70px;
+    height: 70px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: .5rem;
+}
+
+.est-vacio strong {
+    color: #04182a;
+}

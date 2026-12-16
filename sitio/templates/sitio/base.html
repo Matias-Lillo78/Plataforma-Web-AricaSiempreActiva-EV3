@@ -19,6 +19,114 @@
     {% load static %}
     <link rel="stylesheet" href="{% static '/sitio/css/style.css' %}" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/notyf@3/notyf.min.css">
+    <script>
+        function dona(id, etiquetas, valores, colores) {
+            if (!document.getElementById(id)) {
+                return;
+            }
+            const centro = document.getElementById(id + '-centro');
+            const filas = document.querySelectorAll('#' + id + '-leyenda li');
+            const textoCentro = centro.innerHTML;
+            let total = 0;
+            for (const valor of valores) {
+                total = total + valor;
+            }
+
+            filas.forEach(function (fila, i) {
+                fila.querySelector('.dona-punto').style.background = colores[i];
+            });
+
+            if (total === 0) {
+                valores = [1];
+                colores = ['#eceff1'];
+            }
+
+            new Chart(document.getElementById(id), {
+                type: 'doughnut',
+                data: {
+                    labels: etiquetas,
+                    datasets: [{ data: valores, backgroundColor: colores, borderColor: '#fff', borderWidth: 3, hoverOffset: 14 }]
+                },
+                options: {
+                    cutout: '68%',
+                    layout: { padding: 14 },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: { enabled: false }
+                    },
+                    onHover: function (evento, partes) {
+                        if (partes.length > 0) {
+                            resaltar(partes[0].index);
+                        } else {
+                            quitar();
+                        }
+                    }
+                }
+            });
+
+            function resaltar(i) {
+                if (total === 0) {
+                    return;
+                }
+                centro.innerHTML = '<strong>' + Math.round(valores[i] * 100 / total) + '%</strong><span>' + etiquetas[i] + '</span>';
+                filas.forEach(function (fila) { fila.classList.remove('activa'); });
+                filas[i].classList.add('activa');
+            }
+
+            function quitar() {
+                centro.innerHTML = textoCentro;
+                filas.forEach(function (fila) { fila.classList.remove('activa'); });
+            }
+        }
+
+        function lineas(id, etiquetas, valores) {
+            const lienzo = document.getElementById(id);
+            if (!lienzo) {
+                return;
+            }
+            new Chart(lienzo, {
+                type: 'line',
+                data: {
+                    labels: etiquetas,
+                    datasets: [{
+                        data: valores,
+                        borderColor: '#c32d36',
+                        backgroundColor: 'rgba(195, 45, 54, .10)',
+                        fill: true,
+                        tension: .35,
+                        borderWidth: 3,
+                        pointRadius: 5,
+                        pointHoverRadius: 8,
+                        pointBackgroundColor: '#fff',
+                        pointBorderColor: '#c32d36',
+                        pointBorderWidth: 3
+                    }]
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#04182a',
+                            padding: 12,
+                            displayColors: false,
+                            callbacks: {
+                                label: function (item) {
+                                    return '$' + item.raw;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: { beginAtZero: true, border: { display: false }, grid: { color: '#f0f0f0' },
+                            ticks: { color: '#8a96a0', callback: function (valor) { return '$' + valor; } } },
+                        x: { border: { display: false }, grid: { display: false }, ticks: { color: '#4a5a68' } }
+                    }
+                }
+            });
+        }
+    </script>
 </head>
 
 <body>
@@ -77,7 +185,7 @@
                         <a class="nav-link" href="{% url 'mis-experiencias' %}">Mis experiencias</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="{% url 'estadisticas-gremio' %}"><i class="bi bi-bar-chart"></i> Estadísticas</a>
+                        <a class="nav-link" href="{% url 'estadisticas-gremio' %}"> Estadísticas</a>
                     </li>
                     {% elif user.perfil.rol.nombre == 'Turista' %}
                     <li class="nav-item">
@@ -88,10 +196,10 @@
                     </li>
                     {% elif user.perfil.rol.nombre == 'Administrador' %}
                     <li class="nav-item">
-                        <a class="nav-link" href="{% url 'panel' %}"><i class="bi bi-speedometer2"></i> Panel</a>
+                        <a class="nav-link" href="{% url 'panel' %}">Panel</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="{% url 'estadisticas-admin' %}"><i class="bi bi-bar-chart"></i> Estadísticas</a>
+                        <a class="nav-link" href="{% url 'estadisticas-admin' %}">Estadísticas</a>
                     </li>
                     {% endif %}
 
@@ -147,14 +255,12 @@
                     <a href="{% url 'quienes_somos' %}">¿Quiénes somos?</a>
                     <a href="#">Biblioteca digital</a>
                     <a href="#">Boletines</a>
-                    <a href="#">Plataforma de inteligencia turística</a>
                 </div>
                 <div class="col-12 col-md-4">
                     <h4 class="footer-titulo">ENLACES DE INTERÉS</h4>
-                    <a href="#">Esto es Chile</a>
-                    <a href="#">Chile es tuyo</a>
-                    <a href="#">Chile.travel</a>
-                    <a href="#">Museo San Miguel de Azapa</a>
+                    <a href="https://www.marcachile.cl/">Esto es Chile</a>
+                    <a href="https://chileestuyo.cl/">Chile es tuyo</a>
+                    <a href="https://chile.travel/">Chile.travel</a>
                 </div>
                 <div class="col-12 col-md-4">
                     <h4 class="footer-titulo">SÍGUENOS</h4>
