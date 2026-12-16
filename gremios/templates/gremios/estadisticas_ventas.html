@@ -1,0 +1,89 @@
+{% extends 'sitio/base.html' %}
+{% block content %}
+<section class="portada detalle-cabecera">
+    <div class="container">
+        <a href="{% url 'estadisticas-gremio' %}" class="detalle-volver"><i class="bi bi-arrow-left"></i> Volver a estadísticas</a>
+        <span class="calendario-etiqueta"><i class="bi bi-cash-stack"></i> {{ gremio.nombre_empresa }}</span>
+        <h1 class="catalogo-titulo">Mis ventas</h1>
+        <p class="catalogo-texto">Cuánto has vendido mes a mes y los últimos pagos de tus actividades.</p>
+    </div>
+</section>
+
+<section class="detalle-cuerpo est-cuerpo">
+    <div class="container">
+        <div class="row g-4 mb-5">
+            <div class="col-md-4">
+                <div class="est-dato">
+                    <span class="est-icono icono-coral"><i class="bi bi-graph-up"></i></span>
+                    <small>Este mes</small>
+                    <strong>${{ actual }}</strong>
+                    <span class="est-nota">{{ hoy|date:"F Y"|capfirst }}</span>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="est-dato">
+                    <span class="est-icono icono-azul"><i class="bi bi-clock-history"></i></span>
+                    <small>Mes anterior</small>
+                    <strong>${{ anterior }}</strong>
+                    <span class="est-nota">El mes pasado</span>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="est-dato {% if diferencia >= 0 %}est-sube{% else %}est-baja{% endif %}">
+                    <span class="est-icono">{% if diferencia >= 0 %}<i class="bi bi-arrow-up-right"></i>{% else %}<i class="bi bi-arrow-down-right"></i>{% endif %}</span>
+                    <small>Diferencia</small>
+                    <strong>{% if diferencia >= 0 %}+{% endif %}${{ diferencia }}</strong>
+                    <span class="est-nota">{% if anterior %}{% if diferencia >= 0 %}+{% endif %}{% widthratio diferencia anterior 100 %}% que el mes anterior{% else %}Sin ventas el mes anterior{% endif %}</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="est-panel mb-5">
+            <h5>Ganancias por mes <small>{{ hoy.year }}</small></h5>
+            {% if total_año %}
+            <div class="est-resumen">
+                <div><small>Total {{ hoy.year }}</small><strong>${{ total_año }}</strong></div>
+                <div><small>Este mes</small><strong>${{ actual }}</strong></div>
+            </div>
+            <div class="est-grafico"><canvas id="grafico-meses"></canvas></div>
+            {% else %}
+            <div class="est-vacio">
+                <i class="bi bi-bag-x"></i>
+                <strong>Sin ventas este año</strong>
+                <span>Cuando los turistas paguen tus actividades, aparecerán aquí.</span>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="est-panel">
+            <h5>Últimos pagos</h5>
+            <div class="table-responsive">
+                <table class="table align-middle est-tabla mb-0">
+                    <thead><tr><th>Fecha</th><th>Turista</th><th>Actividad</th><th>Personas</th><th>Código</th><th class="text-end">Monto</th></tr></thead>
+                    <tbody>
+                        {% for p in pagos %}
+                        <tr>
+                            <td>{{ p.fecha|date:"d/m/Y" }}</td>
+                            <td>{{ p.inscripcion.turista.usuario.get_full_name|default:p.inscripcion.turista.usuario.username }}</td>
+                            <td>{{ p.inscripcion.actividad.titulo }}</td>
+                            <td>{{ p.inscripcion.cantidad }}</td>
+                            <td class="font-monospace small">{{ p.codigo_transaccion }}</td>
+                            <td class="text-end fw-bold text-success">${{ p.monto }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="6" class="text-muted">Aún no hay pagos.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+<script>
+    lineas('grafico-meses',
+        [{% for nombre, total in meses %}'{{ nombre }}',{% endfor %}],
+        [{% for nombre, total in meses %}{{ total }},{% endfor %}]);
+</script>
+{% endblock content %}
