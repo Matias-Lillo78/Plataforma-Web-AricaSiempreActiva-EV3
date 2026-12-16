@@ -16,6 +16,8 @@ def home(request):
         else:
             messages.error(request, 'Ese correo no es válido o ya está suscrito.')
 
+    # Actividades activas que tienen dónde mostrarse en el mapa
+    # (su propia ubicación, o si no marcaron una, la del local del gremio)
     actividades = (
         Actividad.objects.filter(estado='Activa')
         .filter(

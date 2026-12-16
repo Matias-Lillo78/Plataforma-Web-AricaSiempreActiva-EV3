@@ -599,6 +599,10 @@
     margin-top: 5rem;
 }
 
+/* Cuando esta es la última sección antes del footer, le damos el mismo aire abajo */
+.seccion-aire-cierre {
+    margin-bottom: 5rem;
+}
 
 
 /* ---------- Footer ---------- */
