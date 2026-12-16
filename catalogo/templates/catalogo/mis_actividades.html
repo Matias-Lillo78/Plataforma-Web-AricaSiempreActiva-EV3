@@ -1,42 +1,51 @@
 {% extends 'sitio/base.html' %}
 
 {% block content %}
-<section class="container py-5">
-    <div class="d-flex justify-content-between align-items-start mb-4">
+<section class="portada detalle-cabecera">
+    <div class="container d-flex flex-wrap justify-content-between align-items-end gap-3">
         <div>
-            <p class="text-uppercase text-muted fw-bold small mb-1">{{ gremio.nombre_empresa }}</p>
-            <h1 class="mb-1">Mis actividades</h1>
-            <p class="text-muted mb-0">Publica experiencias y revisa los participantes de cada actividad.</p>
+            <span class="calendario-etiqueta"><i class="bi bi-shop"></i> {{ gremio.nombre_empresa }}</span>
+            <h1 class="catalogo-titulo">Mis actividades</h1>
+            <p class="catalogo-texto">Publica experiencias y revisa los participantes de cada actividad.</p>
         </div>
         {% if gremio.verificado %}
-            <a href="{% url 'crear-actividad' %}" class="btn btn-primary"><i class="bi bi-plus"></i> Nueva actividad</a>
+            <a href="{% url 'crear-actividad' %}" class="btn btn-ver"><i class="bi bi-plus-lg"></i> Nueva actividad</a>
         {% endif %}
     </div>
+</section>
 
-    {% if gremio.verificado %}
-    {% elif certificacion.estado_solicitud == 'Pendiente' %}
-        <div class="alert alert-info">Tu solicitud de verificación está pendiente. El administrador la revisará pronto.</div>
-    {% elif certificacion.estado_solicitud == 'Observada' %}
-        <div class="alert alert-warning">
-            <strong>El administrador pidió revisar tus documentos:</strong> {{ certificacion.mensaje_admin }}
-            <a href="{% url 'solicitar-certificacion' %}" class="btn btn-warning btn-sm ms-2">Corregir documentos</a>
-        </div>
-    {% else %}
-        <div class="alert alert-warning">
-            {% if certificacion.estado_solicitud == 'Rechazada' %}
-                <p><strong>Tu solicitud fue rechazada:</strong> {{ certificacion.mensaje_admin }}</p>
-            {% endif %}
-            <p>Tu gremio aún no está verificado. Solicita la verificación para poder publicar.</p>
-            <a href="{% url 'solicitar-certificacion' %}" class="btn btn-primary">Solicitar verificación</a>
-        </div>
-    {% endif %}
+<section class="detalle-cuerpo est-cuerpo">
+    <div class="container">
 
-    <div class="row g-4">
-        <div class="col-lg-5">
-            <div class="card shadow-sm">
-                <div class="card-body">
-                    <h4 class="mb-0">Actividades</h4>
-                    <p class="text-muted small">{{ actividades|length }} actividad(es) · toca una para ver sus participantes</p>
+        <!-- Estado de la verificacion -->
+        {% if gremio.verificado %}
+        {% elif certificacion.estado_solicitud == 'Pendiente' %}
+            <div class="est-aviso aviso-azul">
+                <i class="bi bi-hourglass-split"></i>
+                <span>Tu solicitud de verificación está <strong>pendiente</strong>. El administrador la revisará pronto.</span>
+            </div>
+        {% elif certificacion.estado_solicitud == 'Observada' %}
+            <div class="est-aviso">
+                <i class="bi bi-exclamation-circle"></i>
+                <span><strong>El administrador pidió revisar tus documentos:</strong> {{ certificacion.mensaje_admin }}</span>
+                <a href="{% url 'solicitar-certificacion' %}">Corregir documentos <i class="bi bi-arrow-right"></i></a>
+            </div>
+        {% else %}
+            <div class="est-aviso">
+                <i class="bi bi-patch-exclamation"></i>
+                <span>
+                    {% if certificacion.estado_solicitud == 'Rechazada' %}<strong>Tu solicitud fue rechazada:</strong> {{ certificacion.mensaje_admin }}<br>{% endif %}
+                    Tu gremio aún no está verificado. Solicita la verificación para poder publicar.
+                </span>
+                <a href="{% url 'solicitar-certificacion' %}">Solicitar verificación <i class="bi bi-arrow-right"></i></a>
+            </div>
+        {% endif %}
+
+        <div class="row g-4">
+            <!-- Lista de actividades -->
+            <div class="col-lg-5">
+                <div class="est-panel h-auto">
+                    <h5>Actividades <small>{{ actividades|length }} · toca una para ver sus participantes</small></h5>
 
                     {% for a in actividades %}
                     <div class="mis-act-item {% if a.id == elegida.id %}mis-act-elegida{% endif %}">
@@ -47,77 +56,93 @@
                                 <div class="mis-act-foto bg-light"></div>
                             {% endif %}
                             <div class="flex-grow-1">
-                                <strong>{{ a.titulo }}</strong><br>
-                                <small class="text-muted">{{ a.fecha }} · {{ a.inscritos|default:0 }} inscritos · {{ a.cupo_maximo }} cupos libres</small>
+                                <div class="d-flex justify-content-between align-items-start gap-2">
+                                    <strong>{{ a.titulo }}</strong>
+                                    <span class="panel-badge panel-badge-verde">{{ a.estado }}</span>
+                                </div>
+                                <div class="mis-act-datos">
+                                    <span><i class="bi bi-calendar3"></i> {{ a.fecha|date:"d/m/Y" }}</span>
+                                    <span><i class="bi bi-people"></i> {{ a.inscritos|default:0 }} inscritos</span>
+                                    <span><i class="bi bi-door-open"></i> {{ a.cupo_maximo }} cupos</span>
+                                </div>
                             </div>
-                            <span class="badge rounded-pill etiqueta-verde">{{ a.estado }}</span>
                         </a>
-                        <!-- opciones de siempre -->
-                        <div class="d-flex gap-2 mt-2 justify-content-end">
-                            <a href="{% url 'detalle-actividad' a.id %}" class="btn btn-info btn-sm">Ver</a>
-                            <a href="{% url 'editar-actividad' a.id %}" class="btn btn-warning btn-sm">Editar</a>
-                            <a href="{% url 'eliminar-actividad' a.id %}" class="btn btn-danger btn-sm">Eliminar</a>
+                        <div class="mis-act-botones">
+                            <a href="{% url 'detalle-actividad' a.id %}"><i class="bi bi-eye"></i> Ver</a>
+                            <a href="{% url 'editar-actividad' a.id %}"><i class="bi bi-pencil"></i> Editar</a>
+                            <a href="{% url 'eliminar-actividad' a.id %}" class="text-danger"><i class="bi bi-trash"></i> Eliminar</a>
                         </div>
                     </div>
                     {% empty %}
-                        <p>Aún no publicas actividades.</p>
+                    <div class="est-vacio">
+                        <i class="bi bi-compass"></i>
+                        <strong>Aún no publicas actividades</strong>
+                        <span>Crea tu primera actividad para que los turistas la encuentren.</span>
+                    </div>
                     {% endfor %}
                 </div>
             </div>
-        </div>
 
-        <div class="col-lg-7">
-            <div class="card shadow-sm">
-                <div class="card-body">
-                    <h4 class="mb-0">Participantes</h4>
+            <!-- Participantes de la actividad elegida -->
+            <div class="col-lg-7">
+                <div class="est-panel h-auto">
                     {% if elegida %}
-                        <p class="text-muted small">{{ elegida.titulo }} · {{ elegida.fecha }}</p>
+                        <h5>Participantes <small>{{ elegida.titulo }}</small></h5>
 
-                        <div class="d-flex gap-3 mb-3">
-                            <div class="border rounded px-3 py-2"><small class="text-muted">Personas</small><br><strong>{{ elegida.inscritos|default:0 }}</strong></div>
-                            <div class="border rounded px-3 py-2"><small class="text-muted">Recaudado</small><br><strong class="text-success">${{ recaudado }}</strong></div>
+                        <div class="row g-3 mb-4">
+                            <div class="col-4">
+                                <div class="mis-act-dato"><small>Personas</small><strong>{{ elegida.inscritos|default:0 }}</strong></div>
+                            </div>
+                            <div class="col-4">
+                                <div class="mis-act-dato"><small>Recaudado</small><strong class="text-success">${{ recaudado }}</strong></div>
+                            </div>
+                            <div class="col-4">
+                                <div class="mis-act-dato"><small>Cupos libres</small><strong>{{ elegida.cupo_maximo }}</strong></div>
+                            </div>
                         </div>
 
-                        <table class="table align-middle">
-                            <thead>
-                                <tr class="small text-uppercase text-muted">
-                                    <th>Participante</th>
-                                    <th>Personas</th>
-                                    <th>Transacción</th>
-                                    <th>Estado de pago</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {% for i in participantes %}
-                                <tr>
-                                    <td>
-                                        {% with u=i.turista.usuario %}
-                                            <!-- iniciales del nombre y apellido (o la primera letra del usuario) -->
-                                            <span class="mis-act-avatar">{% if u.first_name %}{{ u.first_name|first }}{{ u.last_name|first }}{% else %}{{ u.username|first|upper }}{% endif %}</span>
-                                            {{ u.get_full_name|default:u.username }}
-                                        {% endwith %}
-                                    </td>
-                                    <td>{{ i.cantidad }}</td>
-                                    <td class="font-monospace small">{{ i.pago.codigo_transaccion }}</td>
-                                    <td>
-                                        {% if i.pago.estado == 'Aprobado' %}
-                                            <span class="badge rounded-pill etiqueta-verde">● Aprobado</span>
-                                        {% else %}
-                                            <span class="badge rounded-pill etiqueta-gris">● {{ i.pago.estado }}</span>
-                                        {% endif %}
-                                    </td>
-                                </tr>
-                                {% empty %}
-                                <tr><td colspan="4" class="text-muted">Aún no hay inscritos en esta actividad.</td></tr>
-                                {% endfor %}
-                            </tbody>
-                        </table>
+                        <div class="table-responsive">
+                            <table class="table align-middle est-tabla mb-0">
+                                <thead>
+                                    <tr><th>Participante</th><th>Personas</th><th>Transacción</th><th>Pago</th></tr>
+                                </thead>
+                                <tbody>
+                                    {% for i in participantes %}
+                                    <tr>
+                                        <td class="text-nowrap">
+                                            {% with u=i.turista.usuario %}
+                                                <span class="mis-act-avatar">{% if u.first_name %}{{ u.first_name|first }}{{ u.last_name|first }}{% else %}{{ u.username|first|upper }}{% endif %}</span>
+                                                {{ u.get_full_name|default:u.username }}
+                                            {% endwith %}
+                                        </td>
+                                        <td>{{ i.cantidad }}</td>
+                                        <td class="font-monospace small">{{ i.pago.codigo_transaccion }}</td>
+                                        <td>
+                                            {% if i.pago.estado == 'Aprobado' %}
+                                                <span class="panel-badge panel-badge-verde">Aprobado</span>
+                                            {% else %}
+                                                <span class="panel-badge panel-badge-gris">{{ i.pago.estado }}</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% empty %}
+                                    <tr><td colspan="4" class="text-muted py-4 text-center">Aún no hay inscritos en esta actividad.</td></tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
                     {% else %}
-                        <p class="text-muted">Crea una actividad para ver aquí a sus participantes.</p>
+                        <h5>Participantes</h5>
+                        <div class="est-vacio">
+                            <i class="bi bi-people"></i>
+                            <strong>Sin participantes todavía</strong>
+                            <span>Crea una actividad para ver aquí a sus participantes.</span>
+                        </div>
                     {% endif %}
                 </div>
             </div>
         </div>
+
     </div>
 </section>
 {% endblock content %}
