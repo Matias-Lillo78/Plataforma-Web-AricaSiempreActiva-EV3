@@ -1,0 +1,19 @@
+{% load l10n %}
+{% if lat and lng %}
+<div class="mt-3">
+    <div id="{{ mapa_id }}" style="height: 250px; border-radius: 10px;"></div>
+</div>
+<script>
+window.addEventListener('load', function () {
+    const punto = [{{ lat|unlocalize }}, {{ lng|unlocalize }}];
+    const mapa = L.map("{{ mapa_id }}", { scrollWheelZoom: false }).setView(punto, 16);
+
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png?key={{ CARTO_KEY }}', {
+        attribution: '&copy; colaboradores de OpenStreetMap &copy; CARTO',
+        maxZoom: 19,
+    }).addTo(mapa);
+
+    L.marker(punto).addTo(mapa);
+});
+</script>
+{% endif %}
