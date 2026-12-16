@@ -1,0 +1,113 @@
+{% extends 'sitio/base.html' %}
+{% load static %}
+{% block content %}
+<section class="portada detalle-cabecera">
+    <div class="container">
+        <a href="{% url 'estadisticas-admin' %}" class="detalle-volver"><i class="bi bi-arrow-left"></i> Volver a estadísticas</a>
+        <span class="calendario-etiqueta"><i class="bi bi-compass"></i> Comunidad</span>
+        <h1 class="catalogo-titulo">Actividades publicadas</h1>
+        <p class="catalogo-texto">Cupos, inscritos e ingresos de cada actividad.</p>
+    </div>
+</section>
+
+<section class="detalle-cuerpo est-cuerpo">
+    <div class="container">
+        <div class="row g-4 mb-5">
+            <div class="col-md-4">
+                <div class="est-dato">
+                    <span class="est-icono icono-amarillo"><i class="bi bi-compass"></i></span>
+                    <small>Actividades publicadas</small>
+                    <strong>{{ total }}</strong>
+                    <span class="est-nota">De todos los gremios</span>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="est-dato">
+                    <span class="est-icono icono-verde"><i class="bi bi-door-open"></i></span>
+                    <small>Con cupos disponibles</small>
+                    <strong>{{ con_cupos }}</strong>
+                    <span class="est-nota">Se pueden comprar</span>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="est-dato">
+                    <span class="est-icono icono-coral"><i class="bi bi-x-octagon"></i></span>
+                    <small>Agotadas</small>
+                    <strong>{{ agotadas }}</strong>
+                    <span class="est-nota">Sin cupos</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4 mb-5">
+            <div class="col-lg-5">
+                <div class="est-panel">
+                    <h5>Ocupación de cupos</h5>
+                    <div class="dona">
+                        <div class="dona-grafico">
+                            <canvas id="dona-cupos"></canvas>
+                            <div class="dona-centro" id="dona-cupos-centro"><strong>{{ total_cupos }}</strong><span>cupos</span></div>
+                        </div>
+                        <ul class="dona-leyenda" id="dona-cupos-leyenda">
+                            {% for nombre, cantidad in cupos %}
+                            <li><span class="dona-punto"></span><span class="dona-nombre">{{ nombre }}</span><strong>{{ cantidad }}</strong></li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-7">
+                <div class="est-panel">
+                    <h5>Personas inscritas por actividad</h5>
+                    <div class="dona">
+                        <div class="dona-grafico">
+                            <canvas id="dona-inscritos"></canvas>
+                            <div class="dona-centro" id="dona-inscritos-centro"><strong>{{ total_inscritos }}</strong><span>personas</span></div>
+                        </div>
+                        <ul class="dona-leyenda" id="dona-inscritos-leyenda">
+                            {% for a in actividades %}
+                            <li><span class="dona-punto"></span><span class="dona-nombre">{{ a.titulo }}</span><strong>{{ a.inscritos|default:0 }}</strong></li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="est-panel">
+            <h5>Actividades</h5>
+            <div class="table-responsive">
+                <table class="table align-middle est-tabla mb-0">
+                    <thead><tr><th>Actividad</th><th>Categorías</th><th>Precio</th><th>Cupos</th><th>Inscritos</th><th class="text-end">Ingresos</th></tr></thead>
+                    <tbody>
+                        {% for a in actividades %}
+                        <tr>
+                            <td><strong>{{ a.titulo }}</strong><br><small class="text-muted">{{ a.gremio }}</small></td>
+                            <td>{% for c in a.categorias.all %}<span class="panel-badge panel-badge-gris me-1">{{ c.nombre }}</span>{% endfor %}</td>
+                            <td>${{ a.precio }}</td>
+                            <td>{% if a.cupo_maximo %}{{ a.cupo_maximo }}{% else %}<span class="text-danger fw-bold">Agotada</span>{% endif %}</td>
+                            <td>{{ a.inscritos|default:0 }}</td>
+                            <td class="text-end fw-bold text-success">${{ a.ingresos|default:0 }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="6" class="text-muted">No hay actividades.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+<script>
+    dona('dona-cupos',
+        [{% for nombre, cantidad in cupos %}'{{ nombre|escapejs }}',{% endfor %}],
+        [{% for nombre, cantidad in cupos %}{{ cantidad }},{% endfor %}],
+        ['#c32d36', '#e3e7ea']);
+    dona('dona-inscritos',
+        [{% for a in actividades %}'{{ a.titulo|escapejs }}',{% endfor %}],
+        [{% for a in actividades %}{{ a.inscritos|default:0 }},{% endfor %}],
+        ['#c32d36', '#126a7c', '#e0a100', '#198754', '#5aa9c4', '#f08a5d', '#04182a', '#8a96a0']);
+</script>
+{% endblock content %}
