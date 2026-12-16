@@ -42,8 +42,20 @@
 
                     <div class="detalle-dato">
                         <span class="acceso-icono icono-coral"><i class="bi bi-calendar-event"></i></span>
-                        <div><small>Fecha</small><strong>{{ actividad.fecha }}</strong></div>
+                        <div><small>Día</small><strong>{{ actividad.fecha }}</strong></div>
                     </div>
+                    {% if actividad.hora %}
+                    <div class="detalle-dato">
+                        <span class="acceso-icono icono-coral"><i class="bi bi-clock"></i></span>
+                        <div><small>Horario</small><strong>{{ actividad.hora|time:"H:i" }} hrs</strong></div>
+                    </div>
+                    {% endif %}
+                    {% if actividad.lugar %}
+                    <div class="detalle-dato">
+                        <span class="acceso-icono icono-azul"><i class="bi bi-geo-alt-fill"></i></span>
+                        <div><small>Lugar</small><strong>{{ actividad.lugar }}</strong></div>
+                    </div>
+                    {% endif %}
                     <div class="detalle-dato">
                         <span class="acceso-icono icono-azul"><i class="bi bi-people-fill"></i></span>
                         <div><small>Cupos</small><strong>{{ actividad.cupo_maximo }} personas</strong></div>

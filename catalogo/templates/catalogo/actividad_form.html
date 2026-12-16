@@ -22,6 +22,10 @@
                         <div><strong>Categorías</strong><br><small>Puedes elegir varias con Ctrl.</small></div>
                     </div>
                     <div class="form-act-item">
+                        <i class="bi bi-calendar-event"></i>
+                        <div><strong>Día, horario y lugar</strong><br><small>Para que los turistas sepan cuándo y dónde llegar.</small></div>
+                    </div>
+                    <div class="form-act-item">
                         <i class="bi bi-cash-coin"></i>
                         <div><strong>Precio</strong><br><small>Si es $0, se muestra como Gratis.</small></div>
                     </div>
@@ -45,14 +49,19 @@
 
                     <div class="row g-4">
                         <div class="col-md-4">{{ form.fecha|as_crispy_field }}</div>
-                        <div class="col-md-4">{{ form.precio|as_crispy_field }}</div>
+                        <div class="col-md-4">{{ form.hora|as_crispy_field }}</div>
                         <div class="col-md-4">{{ form.cupo_maximo|as_crispy_field }}</div>
+                    </div>
+
+                    <div class="row g-4">
+                        <div class="col-md-6">{{ form.precio|as_crispy_field }}</div>
+                        <div class="col-md-6">{{ form.lugar|as_crispy_field }}</div>
                     </div>
 
                     {{ form.latitud }}
                     {{ form.longitud }}
                     <p class="fw-bold mb-1 mt-3">¿Dónde se realiza? <span class="fw-normal text-muted small">(opcional, si no marcas se usa la ubicación de tu local)</span></p>
-                    {% include 'sitio/_mapa_selector.html' with lat_field_id='id_latitud' lng_field_id='id_longitud' mapa_id='mapa-actividad' error=form.latitud.errors %}
+                    {% include 'sitio/_mapa_selector.html' with lat_field_id='id_latitud' lng_field_id='id_longitud' lugar_field_id='id_lugar' mapa_id='mapa-actividad' error=form.latitud.errors %}
 
                     <div class="d-flex justify-content-end gap-2 mt-2">
                         <a href="{% url 'mis-actividades' %}" class="btn btn-light btn-cancelar">Cancelar</a>

@@ -19,6 +19,7 @@
 window.addEventListener('load', function () {
     const latInput = document.getElementById("{{ lat_field_id }}");
     const lngInput = document.getElementById("{{ lng_field_id }}");
+    {% if lugar_field_id %}const lugarInput = document.getElementById("{{ lugar_field_id }}");{% endif %}
     const inputBuscar = document.getElementById("buscar-{{ mapa_id }}");
     const btnBuscar = document.getElementById("btn-buscar-{{ mapa_id }}");
     const listaResultados = document.getElementById("resultados-{{ mapa_id }}");
@@ -93,6 +94,12 @@ window.addEventListener('load', function () {
                         if (fijarPunto(lat, lng)) {
                             mapa.setView([lat, lng], 18);
                             listaResultados.innerHTML = '';
+                            inputBuscar.value = r.display_name;
+                            {% if lugar_field_id %}
+                            if (lugarInput && !lugarInput.value) {
+                                lugarInput.value = r.display_name;
+                            }
+                            {% endif %}
                         }
                     });
                     listaResultados.appendChild(opcion);

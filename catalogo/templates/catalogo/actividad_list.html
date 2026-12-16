@@ -30,7 +30,8 @@
                     </div>
 
                     <div class="act-cuerpo">
-                        <small class="text-muted"><i class="bi bi-calendar-event"></i> {{ actividad.fecha }}</small>
+                        <small class="text-muted"><i class="bi bi-calendar-event"></i> {{ actividad.fecha }}{% if actividad.hora %} · {{ actividad.hora|time:"H:i" }} hrs{% endif %}</small>
+                        {% if actividad.lugar %}<br><small class="text-muted"><i class="bi bi-geo-alt"></i> {{ actividad.lugar }}</small>{% endif %}
                         <h5 class="act-titulo">{{ actividad.titulo }}</h5>
                         <p class="small text-muted mb-3">
                             <i class="bi bi-shop"></i> {{ actividad.gremio.nombre_empresa }}
