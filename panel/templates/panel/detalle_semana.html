@@ -1,0 +1,89 @@
+{% extends 'sitio/base.html' %}
+{% load static %}
+{% block content %}
+<section class="portada detalle-cabecera">
+    <div class="container">
+        <a href="{% url 'estadisticas-admin' %}" class="detalle-volver"><i class="bi bi-arrow-left"></i> Volver a estadísticas</a>
+        <span class="calendario-etiqueta"><i class="bi bi-calendar-week"></i> Ganancias</span>
+        <h1 class="catalogo-titulo">Ganancias de la semana</h1>
+        <p class="catalogo-texto">Del {{ inicio|date:"d/m" }} al {{ hoy|date:"d/m" }}, comparado con los 7 días anteriores.</p>
+    </div>
+</section>
+
+<section class="detalle-cuerpo est-cuerpo">
+    <div class="container">
+        <div class="row g-4 mb-5">
+            <div class="col-md-4">
+                <div class="est-dato">
+                    <span class="est-icono icono-coral"><i class="bi bi-graph-up"></i></span>
+                    <small>Esta semana</small>
+                    <strong>${{ actual }}</strong>
+                    <span class="est-nota">Últimos 7 días</span>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="est-dato">
+                    <span class="est-icono icono-azul"><i class="bi bi-clock-history"></i></span>
+                    <small>Semana anterior</small>
+                    <strong>${{ anterior }}</strong>
+                    <span class="est-nota">Los 7 días previos</span>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="est-dato {% if diferencia >= 0 %}est-sube{% else %}est-baja{% endif %}">
+                    <span class="est-icono">{% if diferencia >= 0 %}<i class="bi bi-arrow-up-right"></i>{% else %}<i class="bi bi-arrow-down-right"></i>{% endif %}</span>
+                    <small>Diferencia</small>
+                    <strong>{% if diferencia >= 0 %}+{% endif %}${{ diferencia }}</strong>
+                    <span class="est-nota">{% if anterior %}{% if diferencia >= 0 %}+{% endif %}{% widthratio diferencia anterior 100 %}% que la semana anterior{% else %}Sin ventas en el periodo anterior{% endif %}</span>
+                </div>
+            </div>
+        </div>
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="est-panel">
+                    <h5>Ventas día a día</h5>
+                    <div class="est-resumen">
+                        <div><small>Mejor día</small><strong>{% if mejor_dia.1 %}{{ mejor_dia.0|date:"l"|capfirst }}{% else %}—{% endif %}</strong></div>
+                        <div><small>Vendido ese día</small><strong>${{ mejor_dia.1 }}</strong></div>
+                        <div><small>Promedio diario</small><strong>${{ promedio_dia }}</strong></div>
+                    </div>
+                    {% if actual %}
+                    <div class="est-grafico"><canvas id="grafico-dias"></canvas></div>
+                    {% else %}
+                    <div class="est-vacio">
+                        <i class="bi bi-bag-x"></i>
+                        <strong>Sin ventas esta semana</strong>
+                        <span>Cuando los turistas paguen actividades, aparecerán aquí.</span>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="est-panel">
+                    <h5>Lo que más vendió esta semana</h5>
+                    {% for a in actividades %}
+                    <div class="est-ranking">
+                        <span class="est-puesto">{{ forloop.counter }}</span>
+                        <div class="flex-grow-1"><strong>{{ a.titulo }}</strong><small>{{ a.personas }} personas</small></div>
+                        <span class="est-valor text-success">${{ a.total }}</span>
+                    </div>
+                    {% empty %}
+                    <div class="est-vacio">
+                        <i class="bi bi-bag-x"></i>
+                        <strong>Sin ventas esta semana</strong>
+                        <span>Cuando los turistas paguen actividades, aparecerán aquí.</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+<script>
+    lineas('grafico-dias',
+        [{% for dia, total in dias %}'{{ dia|date:"D d"|capfirst }}',{% endfor %}],
+        [{% for dia, total in dias %}{{ total }},{% endfor %}]);
+</script>
+{% endblock content %}
