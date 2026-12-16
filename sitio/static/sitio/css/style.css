@@ -2356,3 +2356,277 @@ main {
 .est-vacio strong {
     color: #04182a;
 }
+
+/* ===== Mis actividades (gremio) ===== */
+.aviso-azul {
+    background: #e7f3f8;
+    border-color: #bfe0ec;
+    color: #0d4f66;
+}
+
+.mis-act-item {
+    padding: 1rem;
+    margin-bottom: .9rem;
+    border: 1px solid #eef0f2;
+    border-radius: 16px;
+    transition: border-color .15s ease;
+}
+
+.mis-act-item:hover {
+    border-color: #c32d36;
+}
+
+.mis-act-elegida {
+    background: #fbf1e6;
+    border-color: #c32d36;
+}
+
+.mis-act-foto {
+    width: 72px;
+    height: 72px;
+    border-radius: 14px;
+}
+
+.mis-act-datos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .3rem 1rem;
+    margin-top: .4rem;
+    font-size: .85rem;
+    color: #6c7a86;
+}
+
+.mis-act-botones {
+    display: flex;
+    justify-content: flex-end;
+    gap: 1.2rem;
+    margin-top: .8rem;
+    padding-top: .7rem;
+    border-top: 1px solid #eef0f2;
+}
+
+.mis-act-elegida .mis-act-botones {
+    border-top-color: #f0dcc8;
+}
+
+.mis-act-botones a {
+    font-size: .88rem;
+    font-weight: 600;
+    color: #04182a;
+    text-decoration: none;
+}
+
+.mis-act-botones a:hover {
+    color: #c32d36;
+}
+
+.mis-act-dato {
+    background: #fbf1e6;
+    border-radius: 14px;
+    padding: .9rem 1.1rem;
+}
+
+.mis-act-dato small {
+    display: block;
+    color: #8a96a0;
+    font-weight: 600;
+}
+
+.mis-act-dato strong {
+    font-size: 1.4rem;
+    color: #04182a;
+}
+
+/* ===== Opiniones (estadisticas del gremio) ===== */
+.g-opinion {
+    padding: 1rem 0;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.g-opinion:first-of-type {
+    padding-top: 0;
+}
+
+.g-opinion:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+}
+
+.g-opinion p {
+    margin: .4rem 0 .3rem;
+    color: #4a5a68;
+}
+
+.g-opinion small {
+    color: #8a96a0;
+}
+
+/* ===== Documentos (solicitud y revision) ===== */
+.doc-fila {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: .85rem 0;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.doc-fila:last-child {
+    border-bottom: 0;
+}
+
+.doc-icono {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: #fbe3dd;
+    color: #c32d36;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    flex-shrink: 0;
+}
+
+.doc-nombre {
+    flex: 1;
+    color: #04182a;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.doc-nombre:hover {
+    color: #c32d36;
+}
+
+.doc-input {
+    border: 2px dashed #e0c9b0;
+    background: #fffaf4;
+    border-radius: 14px;
+    padding: 1rem;
+}
+
+.doc-lista {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 .5rem;
+}
+
+.doc-lista li {
+    padding: .35rem 0;
+    color: #04182a;
+}
+
+.doc-lista i {
+    color: #c32d36;
+    margin-right: .5rem;
+}
+
+.doc-reglas li {
+    color: #4a5a68;
+}
+
+/* ===== Revisar solicitud (admin) ===== */
+.estado-solicitud {
+    font-weight: 700;
+    padding: .5rem 1.2rem;
+    border-radius: 999px;
+    background: #eceff1;
+    color: #4a5a68;
+}
+
+.estado-pendiente {
+    background: #fff3cd;
+    color: #7a4e00;
+}
+
+.estado-aprobada {
+    background: #d6f0e0;
+    color: #157347;
+}
+
+.estado-rechazada {
+    background: #fbe3dd;
+    color: #c32d36;
+}
+
+.estado-observada {
+    background: #ffe5c2;
+    color: #8a4b00;
+}
+
+.rev-datos {
+    display: grid;
+    grid-template-columns: 120px 1fr;
+    gap: .8rem 1rem;
+    margin: 0;
+}
+
+.rev-datos dt {
+    color: #8a96a0;
+    font-weight: 600;
+}
+
+.rev-datos dd {
+    margin: 0;
+    color: #04182a;
+    font-weight: 600;
+}
+
+.rev-historial {
+    position: relative;
+    padding: 0 0 1.2rem 1.4rem;
+    border-left: 2px solid #f0dcc8;
+}
+
+.rev-historial::before {
+    content: '';
+    position: absolute;
+    left: -7px;
+    top: 4px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #c32d36;
+}
+
+.rev-historial:last-child {
+    padding-bottom: 0;
+}
+
+.rev-historial p {
+    margin: .4rem 0 0;
+    color: #4a5a68;
+}
+
+.btn-decision {
+    border-radius: 999px;
+    padding: .6rem 1.3rem;
+    font-weight: 600;
+    border: 0;
+}
+
+.btn-decision-amarillo {
+    background: #fff3cd;
+    color: #7a4e00;
+}
+
+.btn-decision-rojo {
+    background: #fbe3dd;
+    color: #c32d36;
+}
+
+.btn-decision-verde,
+.btn-decision-verde:hover {
+    background: #198754;
+    color: #fff;
+}
+
+.btn-decision-amarillo:hover {
+    background: #ffe69c;
+    color: #7a4e00;
+}
+
+.btn-decision-rojo:hover {
+    background: #c32d36;
+    color: #fff;
+}
