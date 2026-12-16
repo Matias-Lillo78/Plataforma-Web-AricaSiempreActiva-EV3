@@ -1,0 +1,279 @@
+{% extends 'sitio/base.html' %}
+{% load static %}
+{% block content %}
+<section class="portada detalle-cabecera">
+    <div class="container d-flex flex-wrap justify-content-between align-items-end gap-3">
+        <div>
+            <span class="calendario-etiqueta"><i class="bi bi-bar-chart"></i> Visión global</span>
+            <h1 class="catalogo-titulo">Estadísticas de la plataforma</h1>
+            <p class="catalogo-texto">Presiona cualquier tarjeta para ver su detalle.</p>
+        </div>
+        <span class="est-fecha"><i class="bi bi-calendar3"></i> Datos al {{ hoy|date:"d/m/Y" }}</span>
+    </div>
+</section>
+
+<section class="detalle-cuerpo est-cuerpo">
+    <div class="container">
+
+        <!-- Aviso de solicitudes por revisar -->
+        {% if pendientes %}
+        <div class="est-aviso">
+            <i class="bi bi-hourglass-split"></i>
+            <span>Tienes <strong>{{ pendientes }} solicitud{{ pendientes|pluralize:"es" }} pendiente{{ pendientes|pluralize }}</strong> de verificación.</span>
+            <a href="{% url 'panel' %}">Revisar ahora <i class="bi bi-arrow-right"></i></a>
+        </div>
+        {% endif %}
+
+        <!-- ===== Ganancias ===== -->
+        <h2 class="est-seccion">Ganancias</h2>
+        <div class="row g-4 mb-4">
+            <div class="col-sm-6 col-lg-3">
+                <a href="{% url 'detalle-semana' %}" class="est-dato est-link">
+                    <span class="est-icono icono-coral"><i class="bi bi-calendar-week"></i></span>
+                    <small>Esta semana</small>
+                    <strong>${{ semana }}</strong>
+                    <span class="est-nota">Últimos 7 días</span>
+                    <span class="est-ver">Ver detalle <i class="bi bi-arrow-right"></i></span>
+                </a>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+                <a href="{% url 'detalle-mes' %}" class="est-dato est-link">
+                    <span class="est-icono icono-amarillo"><i class="bi bi-calendar-check"></i></span>
+                    <small>Este mes</small>
+                    <strong>${{ mes }}</strong>
+                    <span class="est-nota">{{ hoy|date:"F Y"|capfirst }}</span>
+                    <span class="est-ver">Ver detalle <i class="bi bi-arrow-right"></i></span>
+                </a>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+                <a href="{% url 'detalle-ingresos' %}" class="est-dato est-link">
+                    <span class="est-icono icono-verde"><i class="bi bi-cash-stack"></i></span>
+                    <small>Ingresos totales</small>
+                    <strong class="text-success">${{ ingresos }}</strong>
+                    <span class="est-nota">{{ total_pagos }} pagos aprobados</span>
+                    <span class="est-ver">Ver detalle <i class="bi bi-arrow-right"></i></span>
+                </a>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+                <a href="{% url 'detalle-ticket' %}" class="est-dato est-link">
+                    <span class="est-icono icono-azul"><i class="bi bi-receipt"></i></span>
+                    <small>Ticket promedio</small>
+                    <strong>${{ ticket }}</strong>
+                    <span class="est-nota">Por cada pago</span>
+                    <span class="est-ver">Ver detalle <i class="bi bi-arrow-right"></i></span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Ganancias de las ultimas 4 semanas -->
+        <div class="est-panel mb-5">
+            <div class="est-panel-titulo">
+                <h5>Últimas 4 semanas</h5>
+                <a href="{% url 'detalle-semana' %}" class="est-ver">Ver detalle <i class="bi bi-arrow-right"></i></a>
+            </div>
+            <div class="row g-4">
+                {% for inicio, fin, total in semanas %}
+                <div class="col-md-6">
+                    <div class="est-fila mb-0">
+                        <div class="d-flex justify-content-between">
+                            <span>{{ inicio|date:"d/m" }} – {{ fin|date:"d/m" }}{% if forloop.first %} <small class="text-muted">(esta semana)</small>{% endif %}</span>
+                            <strong>${{ total }}</strong>
+                        </div>
+                        <div class="progress"><div class="progress-bar est-barra-roja" style="width: {% widthratio total mayor_semana 100 %}%"></div></div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- ===== Comunidad ===== -->
+        <h2 class="est-seccion">Comunidad y actividades</h2>
+        <div class="row g-4 mb-4">
+            <div class="col-sm-6 col-lg-3">
+                <a href="{% url 'detalle-turistas' %}" class="est-dato est-link">
+                    <span class="est-icono icono-azul"><i class="bi bi-people"></i></span>
+                    <small>Turistas registrados</small>
+                    <strong>{{ turistas }}</strong>
+                    <span class="est-nota">{{ total_inscripciones }} inscripciones hechas</span>
+                    <span class="est-ver">Ver detalle <i class="bi bi-arrow-right"></i></span>
+                </a>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+                <a href="{% url 'detalle-gremios' %}" class="est-dato est-link">
+                    <span class="est-icono icono-coral"><i class="bi bi-shop"></i></span>
+                    <small>Gremios registrados</small>
+                    <strong>{{ total_gremios }}</strong>
+                    <span class="est-nota text-success">{{ verificados }} verificados</span>
+                    <span class="est-ver">Ver detalle <i class="bi bi-arrow-right"></i></span>
+                </a>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+                <a href="{% url 'detalle-actividades' %}" class="est-dato est-link">
+                    <span class="est-icono icono-amarillo"><i class="bi bi-compass"></i></span>
+                    <small>Actividades publicadas</small>
+                    <strong>{{ total_actividades }}</strong>
+                    <span class="est-nota">{{ con_cupos }} con cupos disponibles</span>
+                    <span class="est-ver">Ver detalle <i class="bi bi-arrow-right"></i></span>
+                </a>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+                <a href="{% url 'detalle-valoraciones' %}" class="est-dato est-link">
+                    <span class="est-icono icono-verde"><i class="bi bi-star"></i></span>
+                    <small>Valoración promedio</small>
+                    <strong>{% if promedio %}{{ promedio|floatformat:1 }} <img src="{% static 'sitio/img/blackstar.svg' %}" class="est-estrella" alt="">{% else %}—{% endif %}</strong>
+                    <span class="est-nota">{{ total_opiniones }} opiniones</span>
+                    <span class="est-ver">Ver detalle <i class="bi bi-arrow-right"></i></span>
+                </a>
+            </div>
+        </div>
+
+        <div class="row g-4 mb-5">
+            <!-- Solicitudes por estado -->
+            <div class="col-lg-6">
+                <div class="est-panel">
+                    <div class="est-panel-titulo">
+                        <h5>Solicitudes por estado <small>{{ total_solicitudes }} en total</small></h5>
+                        <a href="{% url 'panel' %}" class="est-ver">Ir al panel <i class="bi bi-arrow-right"></i></a>
+                    </div>
+                    <div class="dona">
+                        <div class="dona-grafico">
+                            <canvas id="dona-solicitudes"></canvas>
+                            <div class="dona-centro" id="dona-solicitudes-centro"><strong>{{ total_solicitudes }}</strong><span>solicitudes</span></div>
+                        </div>
+                        <ul class="dona-leyenda" id="dona-solicitudes-leyenda">
+                            {% for estado, cantidad in solicitudes %}
+                            <li><span class="dona-punto"></span><span class="dona-nombre">{{ estado }}</span><strong>{{ cantidad }}</strong></li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Actividades por categoria -->
+            <div class="col-lg-6">
+                <div class="est-panel">
+                    <div class="est-panel-titulo">
+                        <h5>Actividades por categoría</h5>
+                        <a href="{% url 'detalle-actividades' %}" class="est-ver">Ver detalle <i class="bi bi-arrow-right"></i></a>
+                    </div>
+                    <div class="dona">
+                        <div class="dona-grafico">
+                            <canvas id="dona-categorias"></canvas>
+                            <div class="dona-centro" id="dona-categorias-centro"><strong>{{ total_actividades }}</strong><span>actividades</span></div>
+                        </div>
+                        <ul class="dona-leyenda" id="dona-categorias-leyenda">
+                            {% for categoria in categorias %}
+                            <li><span class="dona-punto"></span><span class="dona-nombre">{{ categoria.nombre }}</span><strong>{{ categoria.total }}</strong></li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== Rankings ===== -->
+        <h2 class="est-seccion">Rankings</h2>
+        <div class="row g-4">
+            <!-- Actividades con mas inscritos -->
+            <div class="col-lg-6">
+                <div class="est-panel">
+                    <div class="est-panel-titulo">
+                        <h5>Actividades con más inscritos</h5>
+                        <a href="{% url 'detalle-actividades' %}" class="est-ver">Ver todas <i class="bi bi-arrow-right"></i></a>
+                    </div>
+                    {% for a in top %}
+                    <div class="est-ranking">
+                        <span class="est-puesto">{{ forloop.counter }}</span>
+                        <div class="flex-grow-1"><strong>{{ a.titulo }}</strong><small>{{ a.gremio }}</small></div>
+                        <span class="est-valor">{{ a.personas }} <small>personas</small></span>
+                    </div>
+                    {% empty %}
+                    <p class="text-muted">Aún no hay inscripciones.</p>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Gremios que mas venden -->
+            <div class="col-lg-6">
+                <div class="est-panel">
+                    <div class="est-panel-titulo">
+                        <h5>Gremios con más ganancias</h5>
+                        <a href="{% url 'detalle-gremios' %}" class="est-ver">Ver todos <i class="bi bi-arrow-right"></i></a>
+                    </div>
+                    {% for g in top_gremios %}
+                    <div class="est-ranking">
+                        <span class="est-puesto">{{ forloop.counter }}</span>
+                        <div class="flex-grow-1"><strong>{{ g.nombre_empresa }}</strong><small>{% widthratio g.total ingresos 100 %}% de los ingresos</small></div>
+                        <span class="est-valor text-success">${{ g.total }}</span>
+                    </div>
+                    {% empty %}
+                    <p class="text-muted">Aún no hay ventas.</p>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Mejor valoradas -->
+            <div class="col-lg-5">
+                <div class="est-panel">
+                    <div class="est-panel-titulo">
+                        <h5>Experiencias mejor valoradas</h5>
+                        <a href="{% url 'detalle-valoraciones' %}" class="est-ver">Ver todas <i class="bi bi-arrow-right"></i></a>
+                    </div>
+                    {% for e in mejor_valoradas %}
+                    <div class="est-ranking">
+                        <span class="est-puesto">{{ forloop.counter }}</span>
+                        <div class="flex-grow-1"><strong>{{ e.titulo }}</strong><small>{{ e.opiniones }} opiniones</small></div>
+                        <span class="est-valor"><img src="{% static 'sitio/img/blackstar.svg' %}" class="est-estrella" alt=""> {{ e.nota|floatformat:1 }}</span>
+                    </div>
+                    {% empty %}
+                    <p class="text-muted">Aún no hay opiniones.</p>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Ultimos pagos -->
+            <div class="col-lg-7">
+                <div class="est-panel">
+                    <div class="est-panel-titulo">
+                        <h5>Últimos pagos</h5>
+                        <a href="{% url 'detalle-ingresos' %}" class="est-ver">Ver todos <i class="bi bi-arrow-right"></i></a>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table align-middle est-tabla mb-0">
+                            <thead>
+                                <tr><th>Fecha</th><th>Turista</th><th>Actividad</th><th>Código</th><th class="text-end">Monto</th></tr>
+                            </thead>
+                            <tbody>
+                                {% for p in ultimos_pagos %}
+                                <tr>
+                                    <td>{{ p.fecha|date:"d/m/Y" }}</td>
+                                    <td>{{ p.inscripcion.turista.usuario.username }}</td>
+                                    <td>{{ p.inscripcion.actividad.titulo }}</td>
+                                    <td class="font-monospace small">{{ p.codigo_transaccion }}</td>
+                                    <td class="text-end fw-bold">${{ p.monto }}</td>
+                                </tr>
+                                {% empty %}
+                                <tr><td colspan="5" class="text-muted">Aún no hay pagos.</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+<script>
+    dona('dona-solicitudes',
+        [{% for estado, cantidad in solicitudes %}'{{ estado|escapejs }}',{% endfor %}],
+        [{% for estado, cantidad in solicitudes %}{{ cantidad }},{% endfor %}],
+        ['#8a96a0', '#e0a100', '#198754', '#c32d36']);
+    dona('dona-categorias',
+        [{% for categoria in categorias %}'{{ categoria.nombre|escapejs }}',{% endfor %}],
+        [{% for categoria in categorias %}{{ categoria.total }},{% endfor %}],
+        ['#c32d36', '#126a7c', '#e0a100', '#198754', '#5aa9c4', '#f08a5d', '#04182a', '#8a96a0']);
+</script>
+{% endblock content %}

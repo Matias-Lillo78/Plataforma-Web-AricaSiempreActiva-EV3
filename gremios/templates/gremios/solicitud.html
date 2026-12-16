@@ -1,0 +1,82 @@
+{% extends 'sitio/base.html' %}
+
+{% block content %}
+<section class="portada detalle-cabecera">
+    <div class="container">
+        <a href="{% url 'mis-actividades' %}" class="detalle-volver"><i class="bi bi-arrow-left"></i> Volver a mis actividades</a>
+        <span class="calendario-etiqueta"><i class="bi bi-patch-check"></i> Verificación</span>
+        <h1 class="catalogo-titulo">Solicitud de verificación</h1>
+        <p class="catalogo-texto">Envía los documentos de tu empresa para poder publicar actividades.</p>
+    </div>
+</section>
+
+<section class="detalle-cuerpo est-cuerpo">
+    <div class="container">
+
+        {% if certificacion %}
+        <div class="est-aviso">
+            <i class="bi bi-exclamation-circle"></i>
+            <span><strong>El administrador pidió revisar tus documentos:</strong><br>{{ certificacion.mensaje_admin }}</span>
+        </div>
+        {% endif %}
+
+        <div class="row g-4">
+            <!-- Formulario -->
+            <div class="col-lg-7">
+                {% if certificacion %}
+                <div class="est-panel h-auto mb-4">
+                    <h5>Documentos enviados <small>{{ certificacion.documentos.count }} de {{ maximo }}</small></h5>
+                    {% for d in certificacion.documentos.all %}
+                    <div class="doc-fila">
+                        <span class="doc-icono"><i class="bi bi-file-earmark-pdf"></i></span>
+                        <a href="{{ d.archivo.url }}" target="_blank" class="doc-nombre">{{ d.nombre }}</a>
+                        <form method="post" action="{% url 'eliminar-documento' d.id %}">
+                            {% csrf_token %}
+                            <button class="btn btn-outline-danger btn-sm"><i class="bi bi-trash"></i> Quitar</button>
+                        </form>
+                    </div>
+                    {% empty %}
+                    <p class="text-muted mb-0">No quedan documentos.</p>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <form method="post" enctype="multipart/form-data" class="est-panel h-auto">
+                    {% csrf_token %}
+                    <h5>{% if certificacion %}Corregir solicitud{% else %}Datos de la solicitud{% endif %}</h5>
+
+                    <label for="antecedentes" class="form-label fw-semibold">RUT de la empresa</label>
+                    <input type="text" name="antecedentes" id="antecedentes" class="form-control mb-4" maxlength="12" placeholder="76.123.456-7" required value="{{ certificacion.antecedentes|default:'' }}">
+
+                    <label for="documentos" class="form-label fw-semibold">{% if certificacion %}Agregar documentos{% else %}Documentos{% endif %}</label>
+                    <input type="file" name="documentos" id="documentos" class="form-control doc-input" accept=".pdf" multiple>
+                    <small class="text-muted d-block mt-2 mb-4">Puedes elegir varios archivos a la vez manteniendo presionada la tecla Ctrl.</small>
+
+                    <button class="btn btn-ver w-100">Enviar solicitud</button>
+                </form>
+            </div>
+
+            <!-- Ayuda -->
+            <div class="col-lg-5">
+                <div class="est-panel panel-nueva h-auto">
+                    <h5><i class="bi bi-info-circle"></i> ¿Qué documentos subir?</h5>
+                    <ul class="doc-lista">
+                        <li><i class="bi bi-check2"></i> Certificado de vigencia de la empresa</li>
+                        <li><i class="bi bi-check2"></i> Patente comercial</li>
+                        <li><i class="bi bi-check2"></i> Póliza de responsabilidad civil</li>
+                        <li><i class="bi bi-check2"></i> Permisos de la actividad (si corresponde)</li>
+                    </ul>
+                    <hr>
+                    <ul class="doc-lista doc-reglas">
+                        <li><i class="bi bi-file-earmark-pdf"></i> Solo archivos PDF</li>
+                        <li><i class="bi bi-hdd"></i> Máximo 2 MB cada uno</li>
+                        <li><i class="bi bi-files"></i> Hasta {{ maximo }} documentos</li>
+                    </ul>
+                    <small class="text-muted">Si tu documento es un escaneo y pesa más, comprímelo antes de subirlo.</small>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</section>
+{% endblock content %}

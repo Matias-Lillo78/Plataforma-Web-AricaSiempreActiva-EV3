@@ -1,0 +1,125 @@
+{% load l10n %}
+<div class="mb-3">
+    <label class="form-label fw-bold">Ubicación en el mapa</label>
+    <p class="text-muted small mb-2">Busca la dirección y elige el resultado correcto. Después puedes arrastrar el marcador para dejarlo exacto.</p>
+
+    <div class="d-flex gap-2 mb-2">
+        <input type="text" id="buscar-{{ mapa_id }}" class="form-control form-control-sm"
+               placeholder="Ej: Caupolicán 1638, Arica">
+        <button type="button" id="btn-buscar-{{ mapa_id }}" class="btn btn-sm btn-outline-secondary">Buscar</button>
+    </div>
+
+    <div id="resultados-{{ mapa_id }}" class="list-group mb-2"></div>
+    <p id="msg-{{ mapa_id }}" class="small text-danger mb-2">{{ error|join:" " }}</p>
+
+    <div id="{{ mapa_id }}" style="height: 350px; border-radius: 10px;"></div>
+</div>
+
+<script>
+window.addEventListener('load', function () {
+    const latInput = document.getElementById("{{ lat_field_id }}");
+    const lngInput = document.getElementById("{{ lng_field_id }}");
+    {% if lugar_field_id %}const lugarInput = document.getElementById("{{ lugar_field_id }}");{% endif %}
+    const inputBuscar = document.getElementById("buscar-{{ mapa_id }}");
+    const btnBuscar = document.getElementById("btn-buscar-{{ mapa_id }}");
+    const listaResultados = document.getElementById("resultados-{{ mapa_id }}");
+    const mensaje = document.getElementById("msg-{{ mapa_id }}");
+
+    // Zona permitida: Región de Arica y Parinacota (Chile) y Región de Tacna (Perú)
+    const limites = L.latLngBounds([-19.3, -71.1], [-16.8, -68.8]);
+
+    // Los inputs pueden venir con coma decimal si el formulario se recargó con errores
+    const latInicial = parseFloat((latInput.value || '').replace(',', '.')) || -18.4783;
+    const lngInicial = parseFloat((lngInput.value || '').replace(',', '.')) || -70.3126;
+
+    const mapa = L.map("{{ mapa_id }}", { maxBounds: limites, minZoom: 8 })
+        .setView([latInicial, lngInicial], latInput.value ? 16 : 13);
+
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png?key={{ CARTO_KEY }}', {
+        attribution: '&copy; colaboradores de OpenStreetMap &copy; CARTO',
+        maxZoom: 19,
+    }).addTo(mapa);
+
+    const marcador = L.marker([latInicial, lngInicial], { draggable: true }).addTo(mapa);
+
+    function fijarPunto(lat, lng) {
+        if (!limites.contains([lat, lng])) {
+            mensaje.textContent = 'Ese punto está fuera de la Región de Arica y Parinacota o Tacna.';
+            return false;
+        }
+        mensaje.textContent = '';
+        marcador.setLatLng([lat, lng]);
+        latInput.value = lat.toFixed(6);
+        lngInput.value = lng.toFixed(6);
+        return true;
+    }
+
+    marcador.on('dragend', function (e) {
+        const punto = e.target.getLatLng();
+        if (!fijarPunto(punto.lat, punto.lng)) {
+            marcador.setLatLng([latInicial, lngInicial]);
+        }
+    });
+
+    mapa.on('click', e => fijarPunto(e.latlng.lat, e.latlng.lng));
+
+    // Buscador de direcciones con Nominatim (gratis, de OpenStreetMap),
+    // limitado a la zona permitida y mostrando varias opciones para elegir la correcta
+    function buscarDireccion() {
+        const texto = inputBuscar.value.trim();
+        listaResultados.innerHTML = '';
+        mensaje.textContent = '';
+        if (!texto) return;
+
+        const url = 'https://nominatim.openstreetmap.org/search?format=json&limit=5&addressdetails=1'
+            + '&accept-language=es&countrycodes=cl,pe&bounded=1'
+            + '&viewbox=-71.1,-16.8,-68.8,-19.3'
+            + '&q=' + encodeURIComponent(texto);
+
+        fetch(url)
+            .then(resp => resp.json())
+            .then(resultados => {
+                if (!resultados.length) {
+                    mensaje.textContent = 'No encontramos esa dirección en Arica y Parinacota o Tacna. Prueba con calle, número y ciudad, o haz clic directo en el mapa.';
+                    return;
+                }
+                resultados.forEach(function (r) {
+                    const opcion = document.createElement('button');
+                    opcion.type = 'button';
+                    opcion.className = 'list-group-item list-group-item-action small';
+                    opcion.textContent = r.display_name;
+                    opcion.addEventListener('click', function () {
+                        const lat = parseFloat(r.lat);
+                        const lng = parseFloat(r.lon);
+                        if (fijarPunto(lat, lng)) {
+                            mapa.setView([lat, lng], 18);
+                            listaResultados.innerHTML = '';
+                            inputBuscar.value = r.display_name;
+                            {% if lugar_field_id %}
+                            if (lugarInput && !lugarInput.value) {
+                                lugarInput.value = r.display_name;
+                            }
+                            {% endif %}
+                        }
+                    });
+                    listaResultados.appendChild(opcion);
+                });
+            })
+            .catch(() => {
+                mensaje.textContent = 'No se pudo buscar la dirección. Revisa tu conexión o haz clic directo en el mapa.';
+            });
+    }
+
+    btnBuscar.addEventListener('click', buscarDireccion);
+    inputBuscar.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+            e.preventDefault(); // para que Enter no envíe todo el formulario
+            buscarDireccion();
+        }
+    });
+
+    // Si el mapa está dentro de una pestaña oculta (registro de gremio),
+    // al mostrarse la pestaña hay que recalcular su tamaño
+    document.addEventListener('shown.bs.tab', () => mapa.invalidateSize());
+});
+</script>

@@ -1,14 +1,12 @@
-from datetime import date, timedelta
+from django.db.models import Q
 from django.contrib import messages
-from django.shortcuts import render, redirect 
-from .models import Evento
+from django.shortcuts import render, redirect
 from .forms import SuscriptorForm
+from gremios.models import Gremio
+from catalogo.models import Categoria, Actividad
 
 # Create your views here.
 def home(request):
-    hoy = date.today()
-    limite = hoy + timedelta(days=60)
-    eventos = Evento.objects.filter(fecha__gte=hoy, fecha__lte=limite).order_by('fecha')[:3]
     form = SuscriptorForm(request.POST or None)
     if request.method == 'POST':
         if form.is_valid():
@@ -17,7 +15,28 @@ def home(request):
             return redirect('home')
         else:
             messages.error(request, 'Ese correo no es válido o ya está suscrito.')
-    return render(request, 'sitio/home.html', {'eventos': eventos, 'form': form})
+
+    # Actividades activas que tienen dónde mostrarse en el mapa
+    # (su propia ubicación, o si no marcaron una, la del local del gremio)
+    actividades = (
+        Actividad.objects.filter(estado='Activa')
+        .filter(
+            (Q(latitud__isnull=False) & Q(longitud__isnull=False))
+            | (Q(gremio__latitud__isnull=False) & Q(gremio__longitud__isnull=False))
+        )
+        .select_related('gremio')
+        .prefetch_related('categorias')
+        .order_by('fecha', 'hora')
+    )
+    locales = Gremio.objects.filter(latitud__isnull=False, longitud__isnull=False)
+    categorias = Categoria.objects.all()
+    return render(request, 'sitio/home.html', {
+        'form': form,
+        'actividades': actividades,
+        'locales': locales,
+        'categorias': categorias,
+        'bloques_horario': Actividad.BLOQUES_HORARIO,
+    })
 
 def quienes_somos(request):
     equipo = [
