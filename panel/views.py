@@ -85,7 +85,7 @@ def eliminar_categoria(request, id):
     return redirect('panel')
 
 def _suma(pagos):
-    # suma el monto de los pagos que le pasemos
+    
     return pagos.aggregate(Sum('monto'))['monto__sum'] or 0
 
 def _pagos():
@@ -109,7 +109,7 @@ def estadisticas(request):
     if pagos.count() > 0:
         ticket = ingresos // pagos.count()
 
-    # ganancias de las ultimas 4 semanas
+    
     semanas = []
     for i in range(4):
         fin = hoy - timedelta(days=7 * i)
@@ -150,7 +150,7 @@ def estadisticas(request):
         'ultimos_pagos': pagos.order_by('-fecha', '-id')[:6],
     })
 
-# ---------- Detalles de cada estadistica ----------
+
 
 @login_required
 def detalle_semana(request):
