@@ -1,0 +1,84 @@
+{% extends 'sitio/base.html' %}
+{% load static %}
+{% block content %}
+<section class="portada detalle-cabecera">
+    <div class="container">
+        <a href="{% url 'estadisticas-admin' %}" class="detalle-volver"><i class="bi bi-arrow-left"></i> Volver a estadísticas</a>
+        <span class="calendario-etiqueta"><i class="bi bi-star"></i> Comunidad</span>
+        <h1 class="catalogo-titulo">Valoraciones</h1>
+        <p class="catalogo-texto">Cómo califican los turistas las experiencias.</p>
+    </div>
+</section>
+
+<section class="detalle-cuerpo est-cuerpo">
+    <div class="container">
+        <div class="row g-4 mb-5">
+            <div class="col-md-4">
+                <div class="est-dato">
+                    <span class="est-icono icono-verde"><i class="bi bi-star"></i></span>
+                    <small>Valoración promedio</small>
+                    <strong>{% if promedio %}{{ promedio|floatformat:1 }} <img src="{% static 'sitio/img/blackstar.svg' %}" class="est-estrella" alt="">{% else %}—{% endif %}</strong>
+                    <span class="est-nota">De 1 a 5</span>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="est-dato">
+                    <span class="est-icono icono-azul"><i class="bi bi-chat-left-text"></i></span>
+                    <small>Opiniones</small>
+                    <strong>{{ total }}</strong>
+                    <span class="est-nota">Comentarios publicados</span>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="est-dato">
+                    <span class="est-icono icono-amarillo"><i class="bi bi-emoji-smile"></i></span>
+                    <small>Notas 5 de 5</small>
+                    <strong>{{ cinco }}</strong>
+                    <span class="est-nota">{% widthratio cinco total 100 %}% de las opiniones</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-5">
+                <div class="est-panel">
+                    <h5>Distribución de notas</h5>
+                    <div class="dona">
+                        <div class="dona-grafico">
+                            <canvas id="dona-notas"></canvas>
+                            <div class="dona-centro" id="dona-notas-centro"><strong>{{ total }}</strong><span>opiniones</span></div>
+                        </div>
+                        <ul class="dona-leyenda" id="dona-notas-leyenda">
+                            {% for nota, cantidad in notas %}
+                            <li><span class="dona-punto"></span><span class="dona-nombre">{{ nota }} estrella{{ nota|pluralize }}</span><strong>{{ cantidad }}</strong></li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-7">
+                <div class="est-panel">
+                    <h5>Experiencias</h5>
+                    {% for e in experiencias %}
+                    <div class="est-ranking">
+                        <span class="est-puesto">{{ forloop.counter }}</span>
+                        <div class="flex-grow-1"><strong>{{ e.titulo }}</strong><small>{{ e.gremio }} · {{ e.opiniones }} opiniones</small></div>
+                        <span class="est-valor"><img src="{% static 'sitio/img/blackstar.svg' %}" class="est-estrella" alt=""> {{ e.nota|floatformat:1 }}</span>
+                    </div>
+                    {% empty %}
+                    <p class="text-muted">Aún no hay opiniones.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+<script>
+    dona('dona-notas',
+        [{% for nota, cantidad in notas %}'{{ nota }} estrella{{ nota|pluralize|escapejs }}',{% endfor %}],
+        [{% for nota, cantidad in notas %}{{ cantidad }},{% endfor %}],
+        ['#198754', '#5aa9c4', '#e0a100', '#f08a5d', '#c32d36']);
+</script>
+{% endblock content %}
