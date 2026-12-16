@@ -49,6 +49,7 @@
                                     {% endif %}
                                     {{ campo|as_crispy_field }}
                                 {% endfor %}
+                                {% include 'sitio/_mapa_selector.html' with lat_field_id='id_gremio-latitud' lng_field_id='id_gremio-longitud' mapa_id='mapa-gremio' error=gremio_form.latitud.errors %}
                                 <button type="submit" class="btn-cuenta mt-3">Crear cuenta de gremio</button>
                             </form>
                         </div>

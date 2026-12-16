@@ -85,6 +85,8 @@
                     {% elif not user.is_authenticated %}
                         <a href="{% url 'login' %}" class="btn btn-ver w-100 mt-3">Inicia sesión para opinar</a>
                     {% endif %}
+
+                    {% include 'sitio/_mapa_visor.html' with lat=experiencia.actividad.latitud|default:experiencia.gremio.latitud lng=experiencia.actividad.longitud|default:experiencia.gremio.longitud mapa_id='mapa-experiencia-detalle' %}
                 </div>
             </div>
 

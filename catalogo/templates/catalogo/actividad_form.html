@@ -49,6 +49,11 @@
                         <div class="col-md-4">{{ form.cupo_maximo|as_crispy_field }}</div>
                     </div>
 
+                    {{ form.latitud }}
+                    {{ form.longitud }}
+                    <p class="fw-bold mb-1 mt-3">¿Dónde se realiza? <span class="fw-normal text-muted small">(opcional, si no marcas se usa la ubicación de tu local)</span></p>
+                    {% include 'sitio/_mapa_selector.html' with lat_field_id='id_latitud' lng_field_id='id_longitud' mapa_id='mapa-actividad' error=form.latitud.errors %}
+
                     <div class="d-flex justify-content-end gap-2 mt-2">
                         <a href="{% url 'mis-actividades' %}" class="btn btn-light btn-cancelar">Cancelar</a>
                         <button class="btn btn-ver" type="submit">{{ accion }} actividad</button>

@@ -60,6 +60,8 @@
                     {% elif not user.is_authenticated %}
                         <a href="{% url 'login' %}" class="btn btn-ver w-100 mt-3">Inicia sesión para reservar</a>
                     {% endif %}
+
+                    {% include 'sitio/_mapa_visor.html' with lat=actividad.latitud|default:actividad.gremio.latitud lng=actividad.longitud|default:actividad.gremio.longitud mapa_id='mapa-actividad-detalle' %}
                 </div>
             </div>
 

@@ -1,6 +1,8 @@
 from django.contrib import messages
 from django.shortcuts import render, redirect 
 from .forms import SuscriptorForm
+from gremios.models import Gremio
+from catalogo.models import Categoria
 
 # Create your views here.
 def home(request):
@@ -12,7 +14,10 @@ def home(request):
             return redirect('home')
         else:
             messages.error(request, 'Ese correo no es válido o ya está suscrito.')
-    return render(request, 'sitio/home.html', {'form': form})
+
+    locales = Gremio.objects.filter(latitud__isnull=False, longitud__isnull=False)
+    categorias = Categoria.objects.all()
+    return render(request, 'sitio/home.html', {'form': form, 'locales': locales, 'categorias': categorias})
 
 def quienes_somos(request):
     equipo = [

@@ -1,5 +1,6 @@
 {% extends "sitio/base.html" %}
 {% load static %}
+{% load l10n %}
 
 {% block content %}
 
@@ -97,6 +98,102 @@
 
     </div>
 </section>
+
+<section class="container seccion-aire">
+    <h2 class="accesos-titulo">Locales registrados</h2>
+    <p class="accesos-sub">Mira dónde están los gremios ya inscritos en la plataforma</p>
+
+    <div class="row g-3 mb-3">
+        <div class="col-md-4">
+            <label for="filtro-categoria" class="form-label small fw-bold">Categoría</label>
+            <select id="filtro-categoria" class="form-select form-select-sm">
+                <option value="todas">Todas las categorías</option>
+                {% for categoria in categorias %}
+                <option value="{{ categoria.id }}">{{ categoria.nombre }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label for="filtro-gremio" class="form-label small fw-bold">Gremio</label>
+            <select id="filtro-gremio" class="form-select form-select-sm">
+                <option value="todos">Todos los locales</option>
+                {% for gremio in locales %}
+                <option value="{{ gremio.id }}">{{ gremio.nombre_empresa }}</option>
+                {% endfor %}
+            </select>
+        </div>
+    </div>
+    <p id="sin-resultados" class="small text-muted"></p>
+
+    <div id="mapa-home" style="height: 450px; border-radius: 10px;"></div>
+</section>
+
+<script>
+window.addEventListener('load', function () {
+    const centro = [-18.4783, -70.3126];
+    const mapa = L.map('mapa-home').setView(centro, 13);
+
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png?key={{ CARTO_KEY }}', {
+        attribution: '&copy; colaboradores de OpenStreetMap &copy; CARTO',
+        maxZoom: 19,
+    }).addTo(mapa);
+
+    const marcadores = {};
+    const categoriasPorGremio = {};
+    const grupo = L.featureGroup().addTo(mapa);
+
+    {% for gremio in locales %}
+    marcadores["{{ gremio.id }}"] = L.marker([{{ gremio.latitud|unlocalize }}, {{ gremio.longitud|unlocalize }}])
+        .bindPopup("<strong>{{ gremio.nombre_empresa|escapejs }}</strong><br>{{ gremio.direccion|default:''|escapejs }}");
+    // Categorías de las actividades activas de este gremio
+    categoriasPorGremio["{{ gremio.id }}"] = [{% for actividad in gremio.actividad_set.all %}{% if actividad.estado == 'Activa' %}{% for c in actividad.categorias.all %}"{{ c.id }}",{% endfor %}{% endif %}{% endfor %}];
+    {% endfor %}
+
+    const filtroCategoria = document.getElementById('filtro-categoria');
+    const filtroGremio = document.getElementById('filtro-gremio');
+    const sinResultados = document.getElementById('sin-resultados');
+
+    function mostrarPorCategoria(categoria) {
+        grupo.clearLayers();
+        sinResultados.textContent = '';
+
+        for (const id in marcadores) {
+            const coincide = categoria === 'todas' || categoriasPorGremio[id].includes(categoria);
+            if (coincide) {
+                grupo.addLayer(marcadores[id]);
+            }
+            // en el selector de gremio solo quedan los que coinciden con la categoría
+            filtroGremio.querySelector('option[value="' + id + '"]').hidden = !coincide;
+        }
+
+        if (grupo.getLayers().length) {
+            mapa.fitBounds(grupo.getBounds(), { padding: [40, 40], maxZoom: 15 });
+        } else {
+            mapa.setView(centro, 13);
+            sinResultados.textContent = 'Todavía no hay locales con actividades en esta categoría.';
+        }
+    }
+
+    mostrarPorCategoria('todas');
+
+    filtroCategoria.addEventListener('change', function () {
+        filtroGremio.value = 'todos';
+        mostrarPorCategoria(this.value);
+    });
+
+    filtroGremio.addEventListener('change', function () {
+        if (this.value === 'todos') {
+            mostrarPorCategoria(filtroCategoria.value);
+            return;
+        }
+        grupo.clearLayers();
+        const elegido = marcadores[this.value];
+        grupo.addLayer(elegido);
+        mapa.setView(elegido.getLatLng(), 17);
+        elegido.openPopup();
+    });
+});
+</script>
 
 <!-- Te esperamos -->
 <section class="container seccion-aire mb-5">
