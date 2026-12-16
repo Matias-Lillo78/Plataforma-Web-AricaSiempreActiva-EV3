@@ -1,55 +1,82 @@
 {% extends 'sitio/base.html' %}
 
 {% block content %}
-<section class="container py-5" style="max-width: 820px;">
-    <a href="{% url 'panel' %}" class="btn btn-outline-secondary btn-sm mb-3"><i class="bi bi-arrow-left"></i> Volver al panel</a>
-    <h1>Revisar solicitud</h1>
-
-    <!-- Datos del gremio -->
-    <div class="card card-body shadow-sm mb-4">
-        <h4>{{ c.gremio.nombre_empresa }}</h4>
-        <p class="mb-1"><strong>Usuario:</strong> {{ c.gremio.perfil.usuario.username }} · <strong>Contacto:</strong> {{ c.gremio.contacto }}</p>
-        <p class="mb-1"><strong>Enviada el:</strong> {{ c.fecha_solicitud }} · <strong>Estado:</strong> {{ c.estado_solicitud }}</p>
-        <p class="mb-0"><strong>RUT empresa:</strong> {{ c.antecedentes|default:"Sin RUT" }}</p>
-    </div>
-
-    <h4>Documentos adjuntos ({{ c.documentos.count }})</h4>
-    <ul class="list-group mb-4">
-        {% for d in c.documentos.all %}
-            <li class="list-group-item d-flex justify-content-between">
-                <span><i class="bi bi-file-earmark-pdf text-danger"></i> {{ d.nombre }} <small class="text-muted">· {{ d.archivo.size|filesizeformat }} · {{ d.fecha }}</small></span>
-                <a href="{{ d.archivo.url }}" target="_blank">Ver PDF</a>
-            </li>
-        {% empty %}
-            <li class="list-group-item text-danger">El gremio no adjuntó documentos.</li>
-        {% endfor %}
-    </ul>
-
-    {% if c.estado_solicitud == 'Pendiente' %}
-    <h4>Decisión</h4>
-    <form method="post" action="{% url 'decidir-certificacion' c.id %}" class="card card-body shadow-sm mb-4">
-        {% csrf_token %}
-        <label for="mensaje" class="form-label">Mensaje para el gremio (obligatorio si pides documentos o rechazas)</label>
-        <textarea name="mensaje" id="mensaje" class="form-control mb-3" rows="3" maxlength="255" placeholder="Ej: falta la patente comercial vigente"></textarea>
-        <div class="d-flex gap-2 justify-content-end">
-            <button name="estado" value="Observada" class="btn btn-warning">Pedir documentos</button>
-            <button name="estado" value="Rechazada" class="btn btn-danger">Rechazar</button>
-            <button name="estado" value="Aprobada" class="btn btn-success"><i class="bi bi-check-lg"></i> Aprobar</button>
+<section class="portada detalle-cabecera">
+    <div class="container d-flex flex-wrap justify-content-between align-items-end gap-3">
+        <div>
+            <a href="{% url 'panel' %}" class="detalle-volver"><i class="bi bi-arrow-left"></i> Volver al panel</a>
+            <span class="calendario-etiqueta"><i class="bi bi-shield-check"></i> Solicitud de verificación</span>
+            <h1 class="catalogo-titulo">{{ c.gremio.nombre_empresa }}</h1>
+            <p class="catalogo-texto">Enviada el {{ c.fecha_solicitud|date:"d/m/Y" }}</p>
         </div>
-    </form>
-    {% endif %}
+        <span class="estado-solicitud estado-{{ c.estado_solicitud|lower }}">{{ c.estado_solicitud }}</span>
+    </div>
+</section>
 
-    <!-- Historial de esta solicitud -->
-    <h4>Historial</h4>
-    <ul class="list-group">
-        {% for h in historial %}
-            <li class="list-group-item">
-                <strong>{{ h.estado_anterior }} → {{ h.estado_nuevo }}</strong> · {{ h.fecha_cambio }} · {{ h.administrador }}
-                {% if h.observaciones %}<br><small class="text-muted">{{ h.observaciones }}</small>{% endif %}
-            </li>
-        {% empty %}
-            <li class="list-group-item">Aún no hay decisiones para esta solicitud.</li>
-        {% endfor %}
-    </ul>
+<section class="detalle-cuerpo est-cuerpo">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-7">
+                <!-- Documentos -->
+                <div class="est-panel h-auto mb-4">
+                    <h5>Documentos adjuntos <small>{{ c.documentos.count }}</small></h5>
+                    {% for d in c.documentos.all %}
+                    <div class="doc-fila">
+                        <span class="doc-icono"><i class="bi bi-file-earmark-pdf"></i></span>
+                        <div class="flex-grow-1">
+                            <strong class="d-block">{{ d.nombre }}</strong>
+                            <small class="text-muted">{{ d.archivo.size|filesizeformat }} · {{ d.fecha|date:"d/m/Y" }}</small>
+                        </div>
+                        <a href="{{ d.archivo.url }}" target="_blank" class="btn btn-outline-dark btn-sm"><i class="bi bi-box-arrow-up-right"></i> Ver PDF</a>
+                    </div>
+                    {% empty %}
+                    <p class="text-danger mb-0">El gremio no adjuntó documentos.</p>
+                    {% endfor %}
+                </div>
+
+                <!-- Decision -->
+                {% if c.estado_solicitud == 'Pendiente' %}
+                <form method="post" action="{% url 'decidir-certificacion' c.id %}" class="est-panel h-auto">
+                    {% csrf_token %}
+                    <h5>Decisión</h5>
+                    <label for="mensaje" class="form-label">Mensaje para el gremio <small class="text-muted">(obligatorio si pides documentos o rechazas)</small></label>
+                    <textarea name="mensaje" id="mensaje" class="form-control mb-4" rows="4" maxlength="255" placeholder="Ej: falta la patente comercial vigente"></textarea>
+                    <div class="d-flex flex-wrap gap-2 justify-content-end">
+                        <button name="estado" value="Observada" class="btn btn-decision btn-decision-amarillo"><i class="bi bi-arrow-repeat"></i> Pedir documentos</button>
+                        <button name="estado" value="Rechazada" class="btn btn-decision btn-decision-rojo"><i class="bi bi-x-lg"></i> Rechazar</button>
+                        <button name="estado" value="Aprobada" class="btn btn-decision btn-decision-verde"><i class="bi bi-check-lg"></i> Aprobar</button>
+                    </div>
+                </form>
+                {% endif %}
+            </div>
+
+            <div class="col-lg-5">
+                <!-- Datos del gremio -->
+                <div class="est-panel h-auto mb-4">
+                    <h5>Datos del gremio</h5>
+                    <dl class="rev-datos">
+                        <dt>Empresa</dt><dd>{{ c.gremio.nombre_empresa }}</dd>
+                        <dt>Usuario</dt><dd>{{ c.gremio.perfil.usuario.username }}</dd>
+                        <dt>Contacto</dt><dd>{{ c.gremio.contacto|default:"—" }}</dd>
+                        <dt>RUT empresa</dt><dd>{{ c.antecedentes|default:"Sin RUT" }}</dd>
+                    </dl>
+                </div>
+
+                <!-- Historial -->
+                <div class="est-panel h-auto">
+                    <h5>Historial</h5>
+                    {% for h in historial %}
+                    <div class="rev-historial">
+                        <strong>{{ h.estado_anterior }} <i class="bi bi-arrow-right"></i> {{ h.estado_nuevo }}</strong>
+                        <small class="d-block text-muted">{{ h.fecha_cambio|date:"d/m/Y" }} · {{ h.administrador }}</small>
+                        {% if h.observaciones %}<p>{{ h.observaciones }}</p>{% endif %}
+                    </div>
+                    {% empty %}
+                    <p class="text-muted mb-0">Aún no hay decisiones para esta solicitud.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
 </section>
 {% endblock content %}
