@@ -2,84 +2,95 @@
 {% load static %}
 {% block content %}
 <section class="portada detalle-cabecera">
-    <div class="container">
-        <a href="{% url 'estadisticas-admin' %}" class="detalle-volver"><i class="bi bi-arrow-left"></i> Volver a estadísticas</a>
-        <span class="calendario-etiqueta"><i class="bi bi-calendar-check"></i> Ganancias</span>
-        <h1 class="catalogo-titulo">Ganancias del mes</h1>
-        <p class="catalogo-texto">{{ hoy|date:"F Y"|capfirst }}, comparado con el mes anterior.</p>
+    <div class="container d-flex flex-wrap justify-content-between align-items-end gap-3">
+        <div>
+            <span class="calendario-etiqueta"><i class="bi bi-bar-chart"></i> Visión global</span>
+            <h1 class="catalogo-titulo">Estadísticas de la plataforma</h1>
+            <p class="catalogo-texto">Elige una opción del menú para ver su detalle.</p>
+        </div>
+        <span class="est-fecha"><i class="bi bi-calendar3"></i> Datos al {% now "d/m/Y" %}</span>
     </div>
 </section>
 
 <section class="detalle-cuerpo est-cuerpo">
     <div class="container">
-        <div class="row g-4 mb-5">
-            <div class="col-md-4">
-                <div class="est-dato">
-                    <span class="est-icono icono-coral"><i class="bi bi-graph-up"></i></span>
-                    <small>Este mes</small>
-                    <strong>${{ actual }}</strong>
-                    <span class="est-nota">{{ hoy|date:"F"|capfirst }}</span>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="est-dato">
-                    <span class="est-icono icono-azul"><i class="bi bi-clock-history"></i></span>
-                    <small>Mes anterior</small>
-                    <strong>${{ anterior }}</strong>
-                    <span class="est-nota">El mes pasado</span>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="est-dato {% if diferencia >= 0 %}est-sube{% else %}est-baja{% endif %}">
-                    <span class="est-icono">{% if diferencia >= 0 %}<i class="bi bi-arrow-up-right"></i>{% else %}<i class="bi bi-arrow-down-right"></i>{% endif %}</span>
-                    <small>Diferencia</small>
-                    <strong>{% if diferencia >= 0 %}+{% endif %}${{ diferencia }}</strong>
-                    <span class="est-nota">{% if anterior %}{% if diferencia >= 0 %}+{% endif %}{% widthratio diferencia anterior 100 %}% que el mes anterior{% else %}Sin ventas en el periodo anterior{% endif %}</span>
-                </div>
-            </div>
-        </div>
         <div class="row g-4">
-            <div class="col-lg-8">
-                <div class="est-panel">
-                    <h5>Ganancias por mes <small>{{ hoy.year }}</small></h5>
-                    <div class="est-resumen">
-                        <div><small>Mejor mes</small><strong>{% if mejor_mes.1 %}{{ mejor_mes.0 }}{% else %}—{% endif %}</strong></div>
-                        <div><small>Vendido ese mes</small><strong>${{ mejor_mes.1 }}</strong></div>
-                        <div><small>Total {{ hoy.year }}</small><strong>${{ total_año }}</strong></div>
-                    </div>
-                    {% if total_año %}
-                    <div class="est-grafico"><canvas id="grafico-meses"></canvas></div>
-                    {% else %}
-                    <div class="est-vacio">
-                        <i class="bi bi-bag-x"></i>
-                        <strong>Sin ventas este año</strong>
-                        <span>Cuando los turistas paguen actividades, aparecerán aquí.</span>
-                    </div>
-                    {% endif %}
-                </div>
+            <div class="col-lg-3">
+                {% include 'panel/menu_estadisticas.html' with activo='mes' %}
             </div>
-            <div class="col-lg-4">
-                <div class="est-panel">
-                    <h5>Ventas del mes por gremio</h5>
-                    {% if gremios %}
-                    <div class="dona dona-dinero">
-                        <div class="dona-grafico">
-                            <canvas id="dona-mes"></canvas>
-                            <div class="dona-centro" id="dona-mes-centro"><strong>${{ actual }}</strong><span>este mes</span></div>
+            <div class="col-lg-9 est-contenido">
+                <h2 class="est-seccion">Ganancias del mes</h2>
+                <p class="est-intro">{{ hoy|date:"F Y"|capfirst }}, comparado con el mes anterior.</p>
+                <div class="row g-4 mb-5">
+                    <div class="col-md-4">
+                        <div class="est-dato">
+                            <span class="est-icono icono-coral"><i class="bi bi-graph-up"></i></span>
+                            <small>Este mes</small>
+                            <strong>${{ actual }}</strong>
+                            <span class="est-nota">{{ hoy|date:"F"|capfirst }}</span>
                         </div>
-                        <ul class="dona-leyenda" id="dona-mes-leyenda">
-                            {% for g in gremios %}
-                            <li><span class="dona-punto"></span><span class="dona-nombre">{{ g.nombre_empresa }}</span><strong>${{ g.total }}</strong></li>
-                            {% endfor %}
-                        </ul>
                     </div>
-                    {% else %}
-                    <div class="est-vacio">
-                        <i class="bi bi-bag-x"></i>
-                        <strong>Sin ventas este mes</strong>
-                        <span>Cuando los turistas paguen actividades, aparecerán aquí.</span>
+                    <div class="col-md-4">
+                        <div class="est-dato">
+                            <span class="est-icono icono-azul"><i class="bi bi-clock-history"></i></span>
+                            <small>Mes anterior</small>
+                            <strong>${{ anterior }}</strong>
+                            <span class="est-nota">El mes pasado</span>
+                        </div>
                     </div>
-                    {% endif %}
+                    <div class="col-md-4">
+                        <div class="est-dato {% if diferencia >= 0 %}est-sube{% else %}est-baja{% endif %}">
+                            <span class="est-icono">{% if diferencia >= 0 %}<i class="bi bi-arrow-up-right"></i>{% else %}<i class="bi bi-arrow-down-right"></i>{% endif %}</span>
+                            <small>Diferencia</small>
+                            <strong>{% if diferencia >= 0 %}+{% endif %}${{ diferencia }}</strong>
+                            <span class="est-nota">{% if anterior %}{% if diferencia >= 0 %}+{% endif %}{% widthratio diferencia anterior 100 %}% que el mes anterior{% else %}Sin ventas en el periodo anterior{% endif %}</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="row g-4">
+                    <div class="col-12">
+                        <div class="est-panel">
+                            <h5>Ganancias por mes <small>{{ hoy.year }}</small></h5>
+                            <div class="est-resumen">
+                                <div><small>Mejor mes</small><strong>{% if mejor_mes.1 %}{{ mejor_mes.0 }}{% else %}—{% endif %}</strong></div>
+                                <div><small>Vendido ese mes</small><strong>${{ mejor_mes.1 }}</strong></div>
+                                <div><small>Total {{ hoy.year }}</small><strong>${{ total_año }}</strong></div>
+                            </div>
+                            {% if total_año %}
+                            <div class="est-grafico"><canvas id="grafico-meses"></canvas></div>
+                            {% else %}
+                            <div class="est-vacio">
+                                <i class="bi bi-bag-x"></i>
+                                <strong>Sin ventas este año</strong>
+                                <span>Cuando los turistas paguen actividades, aparecerán aquí.</span>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="est-panel">
+                            <h5>Ventas del mes por gremio</h5>
+                            {% if gremios %}
+                            <div class="dona dona-dinero">
+                                <div class="dona-grafico">
+                                    <canvas id="dona-mes"></canvas>
+                                    <div class="dona-centro" id="dona-mes-centro"><strong>${{ actual }}</strong><span>este mes</span></div>
+                                </div>
+                                <ul class="dona-leyenda" id="dona-mes-leyenda">
+                                    {% for g in gremios %}
+                                    <li><span class="dona-punto"></span><span class="dona-nombre">{{ g.nombre_empresa }}</span><strong>${{ g.total }}</strong></li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                            {% else %}
+                            <div class="est-vacio">
+                                <i class="bi bi-bag-x"></i>
+                                <strong>Sin ventas este mes</strong>
+                                <span>Cuando los turistas paguen actividades, aparecerán aquí.</span>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>

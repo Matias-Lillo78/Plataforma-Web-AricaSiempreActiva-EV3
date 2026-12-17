@@ -2,78 +2,89 @@
 {% load static %}
 {% block content %}
 <section class="portada detalle-cabecera">
-    <div class="container">
-        <a href="{% url 'estadisticas-admin' %}" class="detalle-volver"><i class="bi bi-arrow-left"></i> Volver a estadísticas</a>
-        <span class="calendario-etiqueta"><i class="bi bi-calendar-week"></i> Ganancias</span>
-        <h1 class="catalogo-titulo">Ganancias de la semana</h1>
-        <p class="catalogo-texto">Del {{ inicio|date:"d/m" }} al {{ hoy|date:"d/m" }}, comparado con los 7 días anteriores.</p>
+    <div class="container d-flex flex-wrap justify-content-between align-items-end gap-3">
+        <div>
+            <span class="calendario-etiqueta"><i class="bi bi-bar-chart"></i> Visión global</span>
+            <h1 class="catalogo-titulo">Estadísticas de la plataforma</h1>
+            <p class="catalogo-texto">Elige una opción del menú para ver su detalle.</p>
+        </div>
+        <span class="est-fecha"><i class="bi bi-calendar3"></i> Datos al {% now "d/m/Y" %}</span>
     </div>
 </section>
 
 <section class="detalle-cuerpo est-cuerpo">
     <div class="container">
-        <div class="row g-4 mb-5">
-            <div class="col-md-4">
-                <div class="est-dato">
-                    <span class="est-icono icono-coral"><i class="bi bi-graph-up"></i></span>
-                    <small>Esta semana</small>
-                    <strong>${{ actual }}</strong>
-                    <span class="est-nota">Últimos 7 días</span>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="est-dato">
-                    <span class="est-icono icono-azul"><i class="bi bi-clock-history"></i></span>
-                    <small>Semana anterior</small>
-                    <strong>${{ anterior }}</strong>
-                    <span class="est-nota">Los 7 días previos</span>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="est-dato {% if diferencia >= 0 %}est-sube{% else %}est-baja{% endif %}">
-                    <span class="est-icono">{% if diferencia >= 0 %}<i class="bi bi-arrow-up-right"></i>{% else %}<i class="bi bi-arrow-down-right"></i>{% endif %}</span>
-                    <small>Diferencia</small>
-                    <strong>{% if diferencia >= 0 %}+{% endif %}${{ diferencia }}</strong>
-                    <span class="est-nota">{% if anterior %}{% if diferencia >= 0 %}+{% endif %}{% widthratio diferencia anterior 100 %}% que la semana anterior{% else %}Sin ventas en el periodo anterior{% endif %}</span>
-                </div>
-            </div>
-        </div>
         <div class="row g-4">
-            <div class="col-lg-8">
-                <div class="est-panel">
-                    <h5>Ventas día a día</h5>
-                    <div class="est-resumen">
-                        <div><small>Mejor día</small><strong>{% if mejor_dia.1 %}{{ mejor_dia.0|date:"l"|capfirst }}{% else %}—{% endif %}</strong></div>
-                        <div><small>Vendido ese día</small><strong>${{ mejor_dia.1 }}</strong></div>
-                        <div><small>Promedio diario</small><strong>${{ promedio_dia }}</strong></div>
-                    </div>
-                    {% if actual %}
-                    <div class="est-grafico"><canvas id="grafico-dias"></canvas></div>
-                    {% else %}
-                    <div class="est-vacio">
-                        <i class="bi bi-bag-x"></i>
-                        <strong>Sin ventas esta semana</strong>
-                        <span>Cuando los turistas paguen actividades, aparecerán aquí.</span>
-                    </div>
-                    {% endif %}
-                </div>
+            <div class="col-lg-3">
+                {% include 'panel/menu_estadisticas.html' with activo='semana' %}
             </div>
-            <div class="col-lg-4">
-                <div class="est-panel">
-                    <h5>Lo que más vendió esta semana</h5>
-                    {% for a in actividades %}
-                    <div class="est-ranking">
-                        <span class="est-puesto">{{ forloop.counter }}</span>
-                        <div class="flex-grow-1"><strong>{{ a.titulo }}</strong><small>{{ a.personas }} personas</small></div>
-                        <span class="est-valor text-success">${{ a.total }}</span>
+            <div class="col-lg-9 est-contenido">
+                <h2 class="est-seccion">Ganancias de la semana</h2>
+                <p class="est-intro">Del {{ inicio|date:"d/m" }} al {{ hoy|date:"d/m" }}, comparado con los 7 días anteriores.</p>
+                <div class="row g-4 mb-5">
+                    <div class="col-md-4">
+                        <div class="est-dato">
+                            <span class="est-icono icono-coral"><i class="bi bi-graph-up"></i></span>
+                            <small>Esta semana</small>
+                            <strong>${{ actual }}</strong>
+                            <span class="est-nota">Últimos 7 días</span>
+                        </div>
                     </div>
-                    {% empty %}
-                    <div class="est-vacio">
-                        <i class="bi bi-bag-x"></i>
-                        <strong>Sin ventas esta semana</strong>
-                        <span>Cuando los turistas paguen actividades, aparecerán aquí.</span>
+                    <div class="col-md-4">
+                        <div class="est-dato">
+                            <span class="est-icono icono-azul"><i class="bi bi-clock-history"></i></span>
+                            <small>Semana anterior</small>
+                            <strong>${{ anterior }}</strong>
+                            <span class="est-nota">Los 7 días previos</span>
+                        </div>
                     </div>
-                    {% endfor %}
+                    <div class="col-md-4">
+                        <div class="est-dato {% if diferencia >= 0 %}est-sube{% else %}est-baja{% endif %}">
+                            <span class="est-icono">{% if diferencia >= 0 %}<i class="bi bi-arrow-up-right"></i>{% else %}<i class="bi bi-arrow-down-right"></i>{% endif %}</span>
+                            <small>Diferencia</small>
+                            <strong>{% if diferencia >= 0 %}+{% endif %}${{ diferencia }}</strong>
+                            <span class="est-nota">{% if anterior %}{% if diferencia >= 0 %}+{% endif %}{% widthratio diferencia anterior 100 %}% que la semana anterior{% else %}Sin ventas en el periodo anterior{% endif %}</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="row g-4">
+                    <div class="col-12">
+                        <div class="est-panel">
+                            <h5>Ventas día a día</h5>
+                            <div class="est-resumen">
+                                <div><small>Mejor día</small><strong>{% if mejor_dia.1 %}{{ mejor_dia.0|date:"l"|capfirst }}{% else %}—{% endif %}</strong></div>
+                                <div><small>Vendido ese día</small><strong>${{ mejor_dia.1 }}</strong></div>
+                                <div><small>Promedio diario</small><strong>${{ promedio_dia }}</strong></div>
+                            </div>
+                            {% if actual %}
+                            <div class="est-grafico"><canvas id="grafico-dias"></canvas></div>
+                            {% else %}
+                            <div class="est-vacio">
+                                <i class="bi bi-bag-x"></i>
+                                <strong>Sin ventas esta semana</strong>
+                                <span>Cuando los turistas paguen actividades, aparecerán aquí.</span>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="est-panel">
+                            <h5>Lo que más vendió esta semana</h5>
+                            {% for a in actividades %}
+                            <div class="est-ranking">
+                                <span class="est-puesto">{{ forloop.counter }}</span>
+                                <div class="flex-grow-1"><strong>{{ a.titulo }}</strong><small>{{ a.personas }} personas</small></div>
+                                <span class="est-valor text-success">${{ a.total }}</span>
+                            </div>
+                            {% empty %}
+                            <div class="est-vacio">
+                                <i class="bi bi-bag-x"></i>
+                                <strong>Sin ventas esta semana</strong>
+                                <span>Cuando los turistas paguen actividades, aparecerán aquí.</span>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
