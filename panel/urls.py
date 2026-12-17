@@ -16,4 +16,6 @@ urlpatterns = [
     path('estadisticas/gremios/', views.detalle_gremios, name='detalle-gremios'),
     path('estadisticas/actividades/', views.detalle_actividades, name='detalle-actividades'),
     path('estadisticas/valoraciones/', views.detalle_valoraciones, name='detalle-valoraciones'),
+    path('estadisticas/solicitudes/', views.detalle_solicitudes, name='detalle-solicitudes'),
+    path('estadisticas/rankings/', views.detalle_rankings, name='detalle-rankings'),
 ]

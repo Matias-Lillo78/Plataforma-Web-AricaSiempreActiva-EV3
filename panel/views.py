@@ -1,4 +1,5 @@
 from datetime import date, timedelta
+from django.urls import reverse
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
@@ -16,7 +17,10 @@ def _admin_del_usuario(request):
 @login_required
 def panel_inicio(request):
     _admin_del_usuario(request)
+    # seccion elegida en el menu lateral (por defecto las solicitudes)
+    seccion = request.GET.get('seccion', 'solicitudes')
     return render(request, 'panel/panel.html', {
+        'seccion': seccion,
         'pendientes': Certificacion.objects.filter(estado_solicitud='Pendiente'),
         'gremios': Gremio.objects.all(),
         'categorias': Categoria.objects.annotate(total=Count('actividad')),  
@@ -69,7 +73,7 @@ def crear_categoria(request):
     if request.method == 'POST' and form.is_valid():
         form.save()
         messages.success(request, 'Categoría creada')
-    return redirect('panel')
+    return redirect(reverse('panel') + '?seccion=categorias')
 
 @login_required
 def eliminar_categoria(request, id):
@@ -82,10 +86,10 @@ def eliminar_categoria(request, id):
         else:
             categoria.delete()
             messages.success(request, 'Categoría eliminada')
-    return redirect('panel')
+    return redirect(reverse('panel') + '?seccion=categorias')
 
 def _suma(pagos):
-    
+    # suma el monto de los pagos que le pasemos
     return pagos.aggregate(Sum('monto'))['monto__sum'] or 0
 
 def _pagos():
@@ -109,17 +113,13 @@ def estadisticas(request):
     if pagos.count() > 0:
         ticket = ingresos // pagos.count()
 
-    
+    # ganancias de las ultimas 4 semanas
     semanas = []
     for i in range(4):
         fin = hoy - timedelta(days=7 * i)
         inicio = fin - timedelta(days=6)
         semanas.append((inicio, fin, _suma(pagos.filter(fecha__range=(inicio, fin)))))
     mayor_semana = max([total for inicio, fin, total in semanas]) or 1
-
-    solicitudes = []
-    for estado in ['Pendiente', 'Observada', 'Aprobada', 'Rechazada']:
-        solicitudes.append((estado, Certificacion.objects.filter(estado_solicitud=estado).count()))
 
     return render(request, 'panel/estadisticas.html', {
         'hoy': hoy,
@@ -139,18 +139,10 @@ def estadisticas(request):
         'total_inscripciones': Inscripcion.objects.count(),
         'promedio': Comentario.objects.aggregate(Avg('valoracion'))['valoracion__avg'],
         'total_opiniones': Comentario.objects.count(),
-        'solicitudes': solicitudes,
-        'total_solicitudes': Certificacion.objects.count(),
         'pendientes': Certificacion.objects.filter(estado_solicitud='Pendiente').count(),
-        'categorias': Categoria.objects.annotate(total=Count('actividad')).order_by('-total'),
-        'total_categorias': Categoria.objects.aggregate(total=Count('actividad'))['total'],
-        'top': Actividad.objects.annotate(personas=Sum('inscripcion__cantidad')).filter(personas__gt=0).order_by('-personas')[:5],
-        'top_gremios': Gremio.objects.annotate(total=Sum('actividad__inscripcion__pago__monto')).filter(total__gt=0).order_by('-total')[:5],
-        'mejor_valoradas': ExperienciaPanorama.objects.annotate(nota=Avg('comentario__valoracion'), opiniones=Count('comentario')).filter(opiniones__gt=0).order_by('-nota')[:5],
-        'ultimos_pagos': pagos.order_by('-fecha', '-id')[:6],
     })
 
-
+# ---------- Detalles de cada estadistica ----------
 
 @login_required
 def detalle_semana(request):
@@ -230,7 +222,7 @@ def detalle_ingresos(request):
         'total_pagos': _pagos().count(),
         'mejor_mes': mejor_mes,
         'gremios': Gremio.objects.annotate(total=Sum('actividad__inscripcion__pago__monto')).filter(total__gt=0).order_by('-total'),
-        'pagos': _pagos().order_by('-fecha', '-id')[:15],
+        'pagos': _pagos().order_by('-fecha', '-id'),
     })
 
 @login_required
@@ -285,6 +277,8 @@ def detalle_actividades(request):
         'cupos': [('Ocupados', ocupados), ('Libres', libres)],
         'total_cupos': ocupados + libres,
         'total_inscritos': ocupados,
+        'categorias': Categoria.objects.annotate(total=Count('actividad')).order_by('-total'),
+        'total_categorias': Categoria.objects.aggregate(total=Count('actividad'))['total'],
         'total': Actividad.objects.count(),
         'con_cupos': Actividad.objects.filter(cupo_maximo__gt=0).count(),
         'agotadas': Actividad.objects.filter(cupo_maximo=0).count(),
@@ -304,4 +298,25 @@ def detalle_valoraciones(request):
         'cinco': Comentario.objects.filter(valoracion=5).count(),
         'notas': notas,
         'experiencias': ExperienciaPanorama.objects.annotate(nota=Avg('comentario__valoracion'), opiniones=Count('comentario')).filter(opiniones__gt=0).order_by('-nota'),
+    })
+
+@login_required
+def detalle_solicitudes(request):
+    _admin_del_usuario(request)
+    solicitudes = []
+    for estado in ['Pendiente', 'Observada', 'Aprobada', 'Rechazada']:
+        solicitudes.append((estado, Certificacion.objects.filter(estado_solicitud=estado).count()))
+    return render(request, 'panel/detalle_solicitudes.html', {
+        'solicitudes': solicitudes,
+        'total_solicitudes': Certificacion.objects.count(),
+    })
+
+@login_required
+def detalle_rankings(request):
+    _admin_del_usuario(request)
+    return render(request, 'panel/detalle_rankings.html', {
+        'ingresos': _suma(_pagos()),
+        'top': Actividad.objects.annotate(personas=Sum('inscripcion__cantidad')).filter(personas__gt=0).order_by('-personas')[:5],
+        'top_gremios': Gremio.objects.annotate(total=Sum('actividad__inscripcion__pago__monto')).filter(total__gt=0).order_by('-total')[:5],
+        'mejor_valoradas': ExperienciaPanorama.objects.annotate(nota=Avg('comentario__valoracion'), opiniones=Count('comentario')).filter(opiniones__gt=0).order_by('-nota')[:5],
     })
