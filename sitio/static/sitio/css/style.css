@@ -599,6 +599,11 @@
     margin-top: 5rem;
 }
 
+/* Cuando esta es la última sección antes del footer, le damos el mismo aire abajo */
+.seccion-aire-cierre {
+    margin-bottom: 5rem;
+}
+
 
 /* ---------- Footer ---------- */
 
@@ -2362,11 +2367,6 @@ main {
 /* ===== Mapa de inicio: Actividades / Locales ===== */
 /* Misma paleta del resto del sitio: coral #c32d36, azul oscuro #04182a, gris #566573 */
 
-.mapa-seccion {
-    background: #f4f5f7;
-    padding: 4rem 0;
-}
-
 .mapa-encabezado {
     display: flex;
     flex-wrap: wrap;
@@ -2673,4 +2673,1787 @@ main {
 
 .leaflet-bar a {
     border-radius: .5rem !important;
+}
+
+/* ===== Mis actividades (gremio) ===== */
+.aviso-azul {
+    background: #e7f3f8;
+    border-color: #bfe0ec;
+    color: #0d4f66;
+}
+
+.mis-act-item {
+    padding: 1rem;
+    margin-bottom: .9rem;
+    border: 1px solid #eef0f2;
+    border-radius: 16px;
+    transition: border-color .15s ease;
+}
+
+.mis-act-item:hover {
+    border-color: #c32d36;
+}
+
+.mis-act-elegida {
+    background: #fbf1e6;
+    border-color: #c32d36;
+}
+
+.mis-act-foto {
+    width: 72px;
+    height: 72px;
+    border-radius: 14px;
+}
+
+.mis-act-datos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .3rem 1rem;
+    margin-top: .4rem;
+    font-size: .85rem;
+    color: #6c7a86;
+}
+
+.mis-act-botones {
+    display: flex;
+    justify-content: flex-end;
+    gap: 1.2rem;
+    margin-top: .8rem;
+    padding-top: .7rem;
+    border-top: 1px solid #eef0f2;
+}
+
+.mis-act-elegida .mis-act-botones {
+    border-top-color: #f0dcc8;
+}
+
+.mis-act-botones a {
+    font-size: .88rem;
+    font-weight: 600;
+    color: #04182a;
+    text-decoration: none;
+}
+
+.mis-act-botones a:hover {
+    color: #c32d36;
+}
+
+.mis-act-dato {
+    background: #fbf1e6;
+    border-radius: 14px;
+    padding: .9rem 1.1rem;
+}
+
+.mis-act-dato small {
+    display: block;
+    color: #8a96a0;
+    font-weight: 600;
+}
+
+.mis-act-dato strong {
+    font-size: 1.4rem;
+    color: #04182a;
+}
+
+/* ===== Opiniones (estadisticas del gremio) ===== */
+.g-opinion {
+    padding: 1rem 0;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.g-opinion:first-of-type {
+    padding-top: 0;
+}
+
+.g-opinion:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+}
+
+.g-opinion p {
+    margin: .4rem 0 .3rem;
+    color: #4a5a68;
+}
+
+.g-opinion small {
+    color: #8a96a0;
+}
+
+/* ===== Documentos (solicitud y revision) ===== */
+.doc-fila {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: .85rem 0;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.doc-fila:last-child {
+    border-bottom: 0;
+}
+
+.doc-icono {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: #fbe3dd;
+    color: #c32d36;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    flex-shrink: 0;
+}
+
+.doc-nombre {
+    flex: 1;
+    color: #04182a;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.doc-nombre:hover {
+    color: #c32d36;
+}
+
+.doc-input {
+    border: 2px dashed #e0c9b0;
+    background: #fffaf4;
+    border-radius: 14px;
+    padding: 1rem;
+}
+
+.doc-lista {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 .5rem;
+}
+
+.doc-lista li {
+    padding: .35rem 0;
+    color: #04182a;
+}
+
+.doc-lista i {
+    color: #c32d36;
+    margin-right: .5rem;
+}
+
+.doc-reglas li {
+    color: #4a5a68;
+}
+
+/* ===== Revisar solicitud (admin) ===== */
+.estado-solicitud {
+    font-weight: 700;
+    padding: .5rem 1.2rem;
+    border-radius: 999px;
+    background: #eceff1;
+    color: #4a5a68;
+}
+
+.estado-pendiente {
+    background: #fff3cd;
+    color: #7a4e00;
+}
+
+.estado-aprobada {
+    background: #d6f0e0;
+    color: #157347;
+}
+
+.estado-rechazada {
+    background: #fbe3dd;
+    color: #c32d36;
+}
+
+.estado-observada {
+    background: #ffe5c2;
+    color: #8a4b00;
+}
+
+.rev-datos {
+    display: grid;
+    grid-template-columns: 120px 1fr;
+    gap: .8rem 1rem;
+    margin: 0;
+}
+
+.rev-datos dt {
+    color: #8a96a0;
+    font-weight: 600;
+}
+
+.rev-datos dd {
+    margin: 0;
+    color: #04182a;
+    font-weight: 600;
+}
+
+.rev-historial {
+    position: relative;
+    padding: 0 0 1.2rem 1.4rem;
+    border-left: 2px solid #f0dcc8;
+}
+
+.rev-historial::before {
+    content: '';
+    position: absolute;
+    left: -7px;
+    top: 4px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #c32d36;
+}
+
+.rev-historial:last-child {
+    padding-bottom: 0;
+}
+
+.rev-historial p {
+    margin: .4rem 0 0;
+    color: #4a5a68;
+}
+
+.btn-decision {
+    border-radius: 999px;
+    padding: .6rem 1.3rem;
+    font-weight: 600;
+    border: 0;
+}
+
+.btn-decision-amarillo {
+    background: #fff3cd;
+    color: #7a4e00;
+}
+
+.btn-decision-rojo {
+    background: #fbe3dd;
+    color: #c32d36;
+}
+
+.btn-decision-verde,
+.btn-decision-verde:hover {
+    background: #198754;
+    color: #fff;
+}
+
+.btn-decision-amarillo:hover {
+    background: #ffe69c;
+    color: #7a4e00;
+}
+
+.btn-decision-rojo:hover {
+    background: #c32d36;
+    color: #fff;
+}
+
+/* ===== Menu lateral de estadisticas ===== */
+.menu-est {
+    position: sticky;
+    top: 100px;
+    background: #fff;
+    border-radius: 20px;
+    padding: .8rem;
+    box-shadow: 0 6px 20px rgba(4,24,42,.07);
+}
+
+.menu-est a {
+    display: flex;
+    align-items: center;
+    gap: .8rem;
+    padding: .85rem 1rem;
+    border-radius: 14px;
+    color: #04182a;
+    font-weight: 600;
+    text-decoration: none;
+    border-left: 4px solid transparent;
+}
+
+.menu-est a i {
+    font-size: 1.1rem;
+    color: #8a96a0;
+}
+
+.menu-est a:hover {
+    background: #f7f7f7;
+}
+
+/* opcion elegida */
+.menu-est a.activo {
+    background: #fbf1e6;
+    color: #c32d36;
+    border-left-color: #c32d36;
+}
+
+.menu-est a.activo i {
+    color: #c32d36;
+}
+
+/* en celular el menu queda arriba y se desliza hacia el lado */
+@media (max-width: 992px) {
+    .menu-est {
+        position: static;
+        display: flex;
+        overflow-x: auto;
+        gap: .4rem;
+    }
+    .menu-est a {
+        white-space: nowrap;
+        border-left: 0;
+    }
+}
+
+/* titulos de grupo dentro del menu lateral (admin) */
+.menu-est-grupo {
+    display: block;
+    margin: 1rem 1rem .3rem;
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: #a3adb5;
+}
+
+.est-intro {
+    color: #6c7a86;
+    margin: -.6rem 0 1.6rem;
+}
+
+.est-subtitulo {
+    font-weight: 800;
+    color: #04182a;
+    margin-bottom: 1rem;
+}
+
+@media (max-width: 992px) {
+    .menu-est-grupo {
+        display: none;
+    }
+}
+
+/* los cuadros que van solos en la columna de contenido no se estiran
+   (height: 100% es solo para los que van lado a lado en una fila) */
+.est-contenido > .est-panel {
+    height: auto;
+}
+
+/* fecha, hora y lugar de la actividad elegida (mis actividades) */
+.mis-act-info {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .3rem 1.2rem;
+    margin: -.8rem 0 1.2rem;
+    color: #6c7a86;
+    font-size: .9rem;
+}
+
+/* ===== Formulario de actividad (crear y editar) ===== */
+.form-actividad .form-label {
+    font-weight: 600;
+    color: #04182a;
+}
+
+.form-actividad .form-control,
+.form-actividad .form-select {
+    border-radius: 12px;
+    padding: .75rem 1rem;
+    border-color: #e3e7ea;
+}
+
+.form-actividad .form-control:focus,
+.form-actividad .form-select:focus {
+    border-color: #c32d36;
+    box-shadow: 0 0 0 .2rem rgba(195, 45, 54, .12);
+}
+
+.form-actividad .mb-3 {
+    margin-bottom: 1.5rem !important;
+}
+
+/* titulo de cada paso con su numero en un circulo */
+.form-paso {
+    display: flex;
+    align-items: center;
+    gap: .7rem;
+    margin-bottom: 1.6rem !important;
+}
+
+.form-paso span {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: #c32d36;
+    color: #fff;
+    font-size: .95rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.form-paso small {
+    margin-left: 0 !important;
+}
+
+/* lista de horarios que escribe el gremio */
+.horarios-editar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .8rem;
+    margin-bottom: 1rem;
+}
+
+.horario-fila {
+    display: flex;
+    align-items: center;
+    background: #fbf1e6;
+    border-radius: 14px;
+    padding: .35rem .4rem .35rem .2rem;
+}
+
+.horario-fila .form-control {
+    width: 150px;
+    border: 0;
+    background: transparent;
+    font-weight: 700;
+}
+
+.horario-fila .form-control:focus {
+    box-shadow: none;
+}
+
+.horario-fila button {
+    border: 0;
+    background: transparent;
+    color: #8a96a0;
+    padding: .3rem .5rem;
+}
+
+.horario-fila button:hover {
+    color: #c32d36;
+}
+
+.btn-agregar-horario {
+    border: 2px dashed #e0c9b0;
+    background: #fff;
+    color: #c32d36;
+    font-weight: 700;
+    border-radius: 14px;
+    padding: .6rem 1.2rem;
+}
+
+.btn-agregar-horario:hover {
+    background: #fffaf4;
+}
+
+/* ===== Horarios tipo cine (detalle de la actividad) ===== */
+.horarios-cine {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+    gap: .7rem;
+    margin: .6rem 0 1.2rem;
+}
+
+.horario-cine input {
+    display: none;
+}
+
+.horario-cine span {
+    display: block;
+    text-align: center;
+    padding: .8rem .5rem;
+    border: 2px solid #e3e7ea;
+    border-radius: 14px;
+    font-weight: 800;
+    font-size: 1.1rem;
+    color: #04182a;
+    cursor: pointer;
+    transition: all .15s ease;
+}
+
+.horario-cine span small {
+    display: block;
+    font-size: .7rem;
+    font-weight: 600;
+    color: #8a96a0;
+}
+
+.horario-cine span:hover {
+    border-color: #c32d36;
+}
+
+/* horario elegido */
+.horario-cine input:checked + span {
+    background: #c32d36;
+    border-color: #c32d36;
+    color: #fff;
+}
+
+.horario-cine input:checked + span small {
+    color: #fbe3dd;
+}
+
+/* horarios solo para mirar (visitantes o tarjetas del catalogo) */
+.horarios-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4rem;
+}
+
+.horarios-chips span {
+    background: #fbf1e6;
+    color: #04182a;
+    font-weight: 700;
+    font-size: .8rem;
+    padding: .25rem .65rem;
+    border-radius: 8px;
+}
+
+/* detalle de actividad: datos, mapa y tarjeta fija */
+.detalle-datos {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    margin-top: 1.5rem;
+}
+
+.detalle-dato-caja {
+    display: flex;
+    align-items: center;
+    gap: .8rem;
+    background: #fbf1e6;
+    border-radius: 1rem;
+    padding: 1rem;
+}
+
+.detalle-dato-caja small {
+    display: block;
+    color: #566573;
+}
+
+.detalle-dato-caja .acceso-icono {
+    width: 2.8rem;
+    height: 2.8rem;
+    font-size: 1.1rem;
+    margin: 0;
+    flex-shrink: 0;
+}
+
+.detalle-mapa {
+    position: relative;
+}
+
+.detalle-mapa .mt-3 {
+    margin-top: 0 !important;
+}
+
+.detalle-mapa .leaflet-container {
+    border-radius: 1.25rem !important;
+    box-shadow: 0 10px 30px rgba(4, 24, 42, .12);
+}
+
+/* cuadro chico encima del mapa con la direccion */
+.detalle-mapa-info {
+    position: absolute;
+    left: 1rem;
+    bottom: 1.8rem;
+    z-index: 500;
+    max-width: 320px;
+    display: flex;
+    align-items: center;
+    gap: .8rem;
+    background: #fff;
+    border-radius: 1rem;
+    padding: .8rem 1.1rem;
+    box-shadow: 0 6px 20px rgba(4, 24, 42, .15);
+}
+
+.detalle-mapa-info small {
+    display: block;
+    color: #566573;
+}
+
+.detalle-mapa-info strong {
+    display: block;
+    font-size: .95rem;
+    line-height: 1.3;
+}
+
+.detalle-mapa-info .acceso-icono {
+    width: 2.6rem;
+    height: 2.6rem;
+    font-size: 1.1rem;
+    margin: 0;
+    flex-shrink: 0;
+}
+
+.pin-mapa {
+    color: #c32d36;
+    font-size: 2.5rem;
+    line-height: 1;
+    text-shadow: 0 3px 6px rgba(0, 0, 0, .25);
+}
+
+.detalle-lateral {
+    position: sticky;
+    top: 100px;
+}
+
+/* tarjeta mas compacta: los horarios caben en una fila */
+.detalle-lateral .detalle-card {
+    padding: 1.5rem 1.6rem;
+}
+
+.detalle-lateral .detalle-precio {
+    font-size: 2rem;
+    margin-bottom: .8rem;
+}
+
+.detalle-lateral .horarios-cine {
+    grid-template-columns: repeat(4, 1fr);
+    gap: .5rem;
+    margin-bottom: 1rem;
+}
+
+.detalle-lateral .horario-cine span {
+    padding: .5rem 0;
+    font-size: 1rem;
+}
+
+/* mapa chico: tarjeta blanca con el mapa arriba y la direccion abajo */
+.detalle-lateral .detalle-mapa {
+    margin-top: 1.2rem;
+    background: #fff;
+    border-radius: 1.25rem;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(4, 24, 42, .1);
+}
+
+.detalle-lateral .detalle-mapa .leaflet-container {
+    border-radius: 0 !important;
+    box-shadow: none;
+}
+
+.detalle-lateral .detalle-mapa-info {
+    position: static;
+    max-width: none;
+    border-radius: 0;
+    box-shadow: none;
+    padding: .9rem 1.2rem;
+}
+
+.detalle-nota {
+    text-align: center;
+    color: #566573;
+    font-size: .85rem;
+    margin: .8rem 0 0;
+}
+
+@media (max-width: 768px) {
+    .detalle-datos {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* sobre la actividad */
+.sobre-card {
+    background: #fff;
+    border-radius: 1.25rem;
+    padding: 1.8rem 2rem;
+    margin-top: 1.5rem;
+    box-shadow: 0 10px 30px rgba(4, 24, 42, .08);
+    border-left: 5px solid #c32d36;
+}
+
+.sobre-titulo {
+    display: flex;
+    align-items: center;
+    gap: .8rem;
+    margin-bottom: 1rem;
+}
+
+.sobre-titulo .acceso-icono {
+    width: 2.6rem;
+    height: 2.6rem;
+    font-size: 1.1rem;
+    margin: 0;
+}
+
+.sobre-texto {
+    color: #3d4f5e;
+    font-size: 1.05rem;
+    line-height: 1.8;
+    margin: 0;
+}
+
+/* perfil del gremio */
+.perfil-cabecera {
+    display: flex;
+    align-items: center;
+    gap: 1.4rem;
+}
+
+.perfil-avatar {
+    width: 5rem;
+    height: 5rem;
+    border-radius: 50%;
+    background: #c32d36;
+    color: #fff;
+    font-size: 1.8rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 8px 20px rgba(195, 45, 54, .25);
+}
+
+.perfil-sub {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.2rem;
+    color: #566573;
+}
+
+.perfil-estado {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    border-radius: 2rem;
+    padding: .35rem .9rem;
+    font-size: .85rem;
+    font-weight: 600;
+}
+
+.estado-verde {
+    background: #e3f4ea;
+    color: #1d7a46;
+}
+
+.estado-gris {
+    background: #eceff1;
+    color: #566573;
+}
+
+.estado-amarillo {
+    background: #fff4d6;
+    color: #8a6100;
+}
+
+/* seccion ubicacion bloqueada */
+.perfil-bloqueado {
+    text-align: center;
+    padding: 3rem 2rem;
+}
+
+.perfil-bloqueado h4 {
+    font-weight: 700;
+    color: #04182a;
+}
+
+.perfil-bloqueado p {
+    color: #566573;
+    margin-bottom: 2rem;
+}
+
+.perfil-candado {
+    width: 4.5rem;
+    height: 4.5rem;
+    border-radius: 50%;
+    background: #fbf1e6;
+    color: #c32d36;
+    font-size: 1.8rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1.2rem;
+}
+
+.perfil-pasos {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 2rem;
+}
+
+.perfil-paso {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    background: #f7f7f7;
+    border-radius: 2rem;
+    padding: .55rem 1.1rem .55rem .55rem;
+    font-weight: 600;
+    color: #566573;
+}
+
+.perfil-paso span {
+    width: 1.9rem;
+    height: 1.9rem;
+    border-radius: 50%;
+    background: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: .85rem;
+}
+
+.perfil-paso.hecho {
+    background: #e3f4ea;
+    color: #1d7a46;
+}
+
+.perfil-paso.hecho span {
+    background: #1d7a46;
+    color: #fff;
+}
+
+/* aviso en el registro de gremio */
+.cuenta-nota {
+    background: #fbf1e6;
+    border-radius: .8rem;
+    padding: .8rem 1rem;
+    color: #566573;
+    font-size: .9rem;
+    margin-top: .5rem;
+}
+
+.cuenta-nota i {
+    color: #c32d36;
+}
+
+/* filas de informacion en el resumen del perfil */
+.perfil-fila {
+    display: flex;
+    align-items: center;
+    gap: .9rem;
+    padding: .9rem 0;
+    border-top: 1px solid #f4f5f7;
+}
+
+.perfil-fila small {
+    display: block;
+    color: #566573;
+}
+
+.perfil-fila .acceso-icono {
+    width: 2.6rem;
+    height: 2.6rem;
+    font-size: 1rem;
+    margin: 0;
+    flex-shrink: 0;
+}
+
+a.est-nota {
+    color: #c32d36;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+/* ===== Vanilla DataTables (tablas con paginacion) ===== */
+.datatable-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    padding: 0 0 1rem;
+}
+
+.datatable-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    padding: 1.2rem 0 0;
+}
+
+.datatable-top::after,
+.datatable-bottom::after {
+    display: none;
+}
+
+.datatable-dropdown label {
+    color: #566573;
+    font-size: .9rem;
+}
+
+.datatable-selector {
+    border: 1px solid #e3e7ea;
+    border-radius: 10px;
+    padding: .35rem .6rem;
+    margin-right: .4rem;
+    color: #04182a;
+}
+
+.datatable-input {
+    border: 1px solid #e3e7ea;
+    border-radius: 2rem;
+    padding: .5rem 1rem;
+    min-width: 220px;
+}
+
+.datatable-input:focus {
+    outline: none;
+    border-color: #c32d36;
+    box-shadow: 0 0 0 3px rgba(195, 45, 54, .12);
+}
+
+.datatable-container {
+    border-bottom: 0 !important;
+}
+
+.datatable-table > thead > tr > th {
+    border-bottom: 0;
+}
+
+.datatable-info {
+    color: #8a96a0;
+    font-size: .9rem;
+}
+
+.datatable-pagination-list {
+    gap: .3rem;
+}
+
+.datatable-pagination a,
+.datatable-pagination button {
+    border-radius: 10px !important;
+    color: #04182a;
+    font-weight: 600;
+    min-width: 2.3rem;
+    text-align: center;
+}
+
+.datatable-pagination a:hover,
+.datatable-pagination button:hover {
+    background: #fbf1e6 !important;
+}
+
+.datatable-pagination .datatable-active a,
+.datatable-pagination .datatable-active button,
+.datatable-pagination .datatable-active a:hover,
+.datatable-pagination .datatable-active button:hover {
+    background: #c32d36 !important;
+    color: #fff !important;
+}
+
+.datatable-pagination .datatable-disabled a,
+.datatable-pagination .datatable-disabled button {
+    color: #c5ccd2;
+}
+
+/* aviso de fecha pasada en crear actividad */
+.aviso-fecha {
+    display: flex;
+    align-items: flex-start;
+    gap: .4rem;
+    margin: -.4rem 0 0;
+    padding: .6rem .8rem;
+    border-radius: .8rem;
+    background: #fdecee;
+    color: #b02a37;
+    font-size: .88rem;
+    font-weight: 600;
+}
+
+.form-actividad .campo-error {
+    border-color: #c32d36 !important;
+    box-shadow: 0 0 0 3px rgba(195, 45, 54, .12) !important;
+}
+
+/* ---------- Home: destinos y que hacer ---------- */
+.home-seccion {
+    padding: 4rem 0;
+}
+
+.home-seccion .accesos-sub {
+    margin-bottom: 2.5rem;
+}
+
+.destino-seccion .accesos-sub {
+    margin-bottom: 2.5rem;
+}
+
+.home-beige {
+    background: #fbf1e6;
+}
+
+.destino-card {
+    position: relative;
+    display: block;
+    height: 260px;
+    border-radius: 1.25rem;
+    overflow: hidden;
+    text-decoration: none;
+    color: #fff;
+    box-shadow: 0 10px 25px rgba(4, 24, 42, .12);
+    transition: transform .2s;
+}
+
+.destino-card:hover {
+    transform: translateY(-4px);
+    color: #fff;
+}
+
+.destino-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* destinos que aun no tienen foto */
+.destino-sin-foto > i {
+    position: absolute;
+    top: 1.4rem;
+    left: 1.4rem;
+    font-size: 2.2rem;
+    opacity: .85;
+}
+
+.destino-texto {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 2.5rem 1.1rem 1.1rem;
+    background: linear-gradient(transparent, rgba(4, 24, 42, .75));
+    font-size: .88rem;
+    line-height: 1.35;
+}
+
+.destino-sin-foto .destino-texto {
+    background: none;
+}
+
+.destino-texto strong {
+    display: block;
+    font-size: 1.25rem;
+    margin-bottom: .2rem;
+}
+
+.hacer-card {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    background: #fff;
+    border-radius: 1rem;
+    padding: 1.1rem 1.2rem;
+    text-decoration: none;
+    color: #566573;
+    font-size: .92rem;
+    height: 100%;
+    transition: box-shadow .2s;
+}
+
+.hacer-card:hover {
+    box-shadow: 0 8px 22px rgba(4, 24, 42, .1);
+    color: #566573;
+}
+
+.hacer-card strong {
+    display: block;
+    color: #04182a;
+    font-size: 1.05rem;
+}
+
+.hacer-card .acceso-icono {
+    width: 3rem;
+    height: 3rem;
+    margin: 0;
+    flex-shrink: 0;
+    font-size: 1.2rem;
+}
+
+/* ---------- Pagina de un destino (Arica) ---------- */
+.destino-portada {
+    position: relative;
+    background-size: cover;
+    background-position: center;
+    padding: 6rem 0 5rem;
+    color: #fff;
+}
+
+.destino-portada::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgba(4, 24, 42, .85), rgba(4, 24, 42, .3));
+}
+
+.destino-portada .container {
+    position: relative;
+}
+
+.destino-portada h1 {
+    font-size: 4rem;
+    font-weight: 800;
+    margin: .6rem 0;
+}
+
+.destino-portada p {
+    font-size: 1.2rem;
+    max-width: 520px;
+    margin: 0;
+}
+
+.destino-etiqueta {
+    display: inline-flex;
+    gap: .4rem;
+    background: #c32d36;
+    border-radius: 2rem;
+    padding: .35rem 1rem;
+    font-size: .85rem;
+    font-weight: 600;
+}
+
+.destino-menu {
+    position: sticky;
+    top: 86px;
+    z-index: 900;
+    background: #fff;
+    border-bottom: 1px solid #f0f1f3;
+}
+
+.destino-menu .container {
+    display: flex;
+    gap: .5rem;
+    overflow-x: auto;
+    padding-top: .9rem;
+    padding-bottom: .9rem;
+}
+
+.destino-menu a {
+    white-space: nowrap;
+    border-radius: 2rem;
+    padding: .45rem 1.1rem;
+    background: #f5f6f8;
+    color: #04182a;
+    font-weight: 600;
+    font-size: .9rem;
+    text-decoration: none;
+}
+
+.destino-menu a:hover {
+    background: #c32d36;
+    color: #fff;
+}
+
+.destino-seccion {
+    padding: 4rem 0;
+    scroll-margin-top: 150px;
+}
+
+.destino-beige {
+    background: #fbf1e6;
+}
+
+.playa-card {
+    background: #fff;
+    border-radius: 1.25rem;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(4, 24, 42, .08);
+    height: 100%;
+}
+
+.playa-foto {
+    position: relative;
+    height: 220px;
+}
+
+.playa-foto img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.playa-sector {
+    position: absolute;
+    top: 1rem;
+    left: 1rem;
+    background: #fff;
+    border-radius: 2rem;
+    padding: .3rem .9rem;
+    font-size: .8rem;
+    font-weight: 700;
+    color: #04182a;
+}
+
+.playa-cuerpo {
+    padding: 1.5rem 1.6rem;
+}
+
+.playa-cuerpo h3 {
+    font-size: 1.3rem;
+    font-weight: 700;
+    margin: 0;
+}
+
+.playa-cuerpo p {
+    color: #566573;
+    margin-bottom: 1rem;
+}
+
+.playa-apta {
+    white-space: nowrap;
+    background: #e3f4ea;
+    color: #1d7a46;
+    border-radius: 2rem;
+    padding: .3rem .8rem;
+    font-size: .8rem;
+    font-weight: 600;
+}
+
+.playa-apta.no-apta {
+    background: #fff4d6;
+    color: #8a6100;
+}
+
+.playa-etiquetas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4rem;
+}
+
+.playa-etiquetas span {
+    background: #fbf1e6;
+    border-radius: 2rem;
+    padding: .25rem .8rem;
+    font-size: .8rem;
+    font-weight: 600;
+    color: #04182a;
+}
+
+.playa-info {
+    margin-top: 1.2rem;
+    padding-top: 1rem;
+    border-top: 1px solid #f0f1f3;
+    display: grid;
+    gap: .8rem;
+}
+
+.playa-info > div {
+    display: flex;
+    gap: .7rem;
+    color: #566573;
+    font-size: .92rem;
+}
+
+.playa-info i {
+    color: #c32d36;
+    font-size: 1.1rem;
+}
+
+.playa-info strong {
+    display: block;
+    color: #04182a;
+}
+
+.btn-mas {
+    margin-top: 1.1rem;
+    background: none;
+    border: 0;
+    padding: 0;
+    color: #c32d36;
+    font-weight: 700;
+}
+
+.btn-mas[aria-expanded="true"] i {
+    display: inline-block;
+    transform: rotate(180deg);
+}
+
+.lugar-card {
+    display: flex;
+    flex-direction: column;
+    background: #fff;
+    border-radius: 1.25rem;
+    padding: 1.6rem;
+    height: 100%;
+    scroll-margin-top: 150px;
+    text-decoration: none;
+}
+
+.lugar-card .acceso-icono {
+    width: 3.2rem;
+    height: 3.2rem;
+    margin: 0 0 1rem;
+    font-size: 1.3rem;
+}
+
+.lugar-card h3 {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #04182a;
+}
+
+.lugar-card p {
+    color: #566573;
+    font-size: .95rem;
+}
+
+.lugar-invitacion {
+    background: #04182a;
+    color: #fff;
+}
+
+.lugar-invitacion > i {
+    font-size: 2rem;
+    color: #f3b7bf;
+}
+
+.lugar-invitacion h3 {
+    color: #fff;
+    margin-top: 1rem;
+}
+
+.lugar-invitacion p {
+    color: #c9d2da;
+}
+
+.lugar-invitacion span {
+    color: #fff;
+    font-weight: 700;
+}
+
+/* el boton "Ver mas" queda siempre abajo de la tarjeta */
+.lugar-card .btn-mas {
+    margin-top: auto;
+    padding-top: 1.1rem;
+    align-self: flex-start;
+}
+
+.lugar-card .playa-etiquetas {
+    margin-bottom: .2rem;
+}
+
+.lugar-modal {
+    border: 0;
+    border-radius: 1.25rem;
+    padding: 1.8rem;
+}
+
+.lugar-modal h3 {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: #04182a;
+}
+
+.lugar-modal p {
+    color: #566573;
+}
+
+.lugar-modal .acceso-icono {
+    width: 3rem;
+    height: 3rem;
+    margin: 0;
+    font-size: 1.2rem;
+}
+
+/* ---------- Pagina de los valles ---------- */
+.valle-foto {
+    width: 100%;
+    height: 320px;
+    object-fit: cover;
+    border-radius: 1.25rem;
+    box-shadow: 0 10px 30px rgba(4, 24, 42, .12);
+}
+
+.valle-frase {
+    color: #c32d36;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    font-size: .85rem;
+}
+
+.valle-nombre {
+    font-size: 2.3rem;
+    font-weight: 800;
+    color: #04182a;
+    margin: .3rem 0 .8rem;
+}
+
+.valle-texto {
+    color: #566573;
+    font-size: 1.08rem;
+    line-height: 1.7;
+}
+
+.valle-llegar {
+    color: #566573;
+    margin: 0;
+}
+
+.valle-llegar i {
+    color: #c32d36;
+}
+
+.valle-subtitulo {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #04182a;
+    margin-bottom: 1.2rem;
+}
+
+.valle-subtitulo span {
+    background: #c32d36;
+    color: #fff;
+    border-radius: 2rem;
+    padding: .1rem .6rem;
+    font-size: .8rem;
+    margin-left: .3rem;
+    vertical-align: middle;
+}
+
+.imperdible {
+    background: #fff;
+    border-radius: 1.1rem;
+    overflow: hidden;
+    height: 100%;
+    box-shadow: 0 6px 20px rgba(4, 24, 42, .07);
+}
+
+.imperdible img {
+    width: 100%;
+    height: 150px;
+    object-fit: cover;
+}
+
+.imperdible > div {
+    padding: 1rem 1.2rem 1.2rem;
+}
+
+.imperdible h4 {
+    font-size: 1.02rem;
+    font-weight: 700;
+    color: #04182a;
+    margin-bottom: .3rem;
+}
+
+.imperdible p {
+    color: #566573;
+    font-size: .9rem;
+    margin: 0;
+}
+
+/* en las secciones beige las etiquetas van en blanco para que se vean */
+.destino-beige .playa-etiquetas span {
+    background: #fff;
+}
+
+/* ---------- Pagina de Camarones ---------- */
+.recorrido {
+    align-items: center;
+}
+
+.recorrido > i {
+    color: #b9c0c7;
+}
+
+.recorrido a span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.4rem;
+    height: 1.4rem;
+    border-radius: 50%;
+    background: #c32d36;
+    color: #fff;
+    font-size: .75rem;
+    margin-right: .2rem;
+}
+
+.recorrido a:hover span {
+    background: #fff;
+    color: #c32d36;
+}
+
+.zona {
+    padding: 2.5rem 0;
+    border-bottom: 1px solid #f0f1f3;
+    scroll-margin-top: 150px;
+}
+
+.zona:last-child {
+    border-bottom: 0;
+}
+
+.zona-foto {
+    position: relative;
+}
+
+.zona-foto img {
+    width: 100%;
+    height: 280px;
+    object-fit: cover;
+    border-radius: 1.25rem;
+    box-shadow: 0 10px 30px rgba(4, 24, 42, .12);
+}
+
+.zona-foto span {
+    position: absolute;
+    top: 1rem;
+    left: 1rem;
+    width: 2.6rem;
+    height: 2.6rem;
+    border-radius: 50%;
+    background: #c32d36;
+    color: #fff;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, .2);
+}
+
+.zona-nombre {
+    font-size: 2rem;
+    font-weight: 800;
+    color: #04182a;
+    margin: .3rem 0 .7rem;
+}
+
+.zona-imperdibles {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+    background: #fbf1e6;
+    border-radius: 1rem;
+    padding: .9rem 1rem;
+}
+
+.zona-imperdibles strong {
+    color: #04182a;
+    margin-right: .3rem;
+    font-size: .9rem;
+}
+
+.zona-imperdibles span {
+    background: #fff;
+    border-radius: 2rem;
+    padding: .3rem .85rem;
+    font-size: .85rem;
+    font-weight: 600;
+    color: #04182a;
+}
+
+.zona-imperdibles i {
+    color: #c32d36;
+}
+
+/* ---------- Pagina del Qhapaq Nan ---------- */
+.qhapaq-dato {
+    background: #fbf1e6;
+    border-radius: 1.1rem;
+    padding: 1.4rem 1rem;
+    text-align: center;
+    height: 100%;
+}
+
+.qhapaq-dato strong {
+    display: block;
+    font-size: 1.8rem;
+    font-weight: 800;
+    color: #c32d36;
+    line-height: 1.1;
+}
+
+.qhapaq-dato span {
+    color: #566573;
+    font-size: .88rem;
+}
+
+.parada {
+    background: #fff;
+    border-radius: 1.25rem;
+    overflow: hidden;
+    height: 100%;
+    box-shadow: 0 10px 30px rgba(4, 24, 42, .08);
+}
+
+.parada .zona-foto img {
+    height: 200px;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+.parada-cuerpo {
+    padding: 1.3rem 1.5rem 1.5rem;
+}
+
+.parada-cuerpo h3 {
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: #04182a;
+    margin: .2rem 0 .5rem;
+}
+
+.parada-cuerpo p {
+    color: #566573;
+    font-size: .95rem;
+}
+
+/* ---------- Pagina del altiplano ---------- */
+.alti-card {
+    background: #fff;
+    border-radius: 1.25rem;
+    overflow: hidden;
+    height: 100%;
+    box-shadow: 0 10px 30px rgba(4, 24, 42, .08);
+}
+
+.alti-foto {
+    position: relative;
+    height: 280px;
+}
+
+.alti-foto img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* nombre del lugar encima de la foto */
+.alti-titulo {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 3rem 1.6rem 1.2rem;
+    background: linear-gradient(transparent, rgba(4, 24, 42, .8));
+    color: #fff;
+}
+
+.alti-titulo span {
+    color: #ffd27a;
+    font-size: .8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+}
+
+.alti-titulo h3 {
+    font-size: 1.6rem;
+    font-weight: 800;
+    margin: .2rem 0 0;
+}
+
+.alti-cuerpo {
+    padding: 1.3rem 1.6rem 1.6rem;
+}
+
+.alti-cuerpo p {
+    color: #566573;
+    margin-bottom: 1rem;
+}
+
+/* ---------- Paginas de Que hacer ---------- */
+.tema-encabezado {
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+}
+
+.tema-encabezado .acceso-icono {
+    width: 4.2rem;
+    height: 4.2rem;
+    margin: 0;
+    flex-shrink: 0;
+    font-size: 1.8rem;
+}
+
+.tema-encabezado h2 {
+    font-size: 2.2rem;
+    font-weight: 800;
+    color: #04182a;
+    margin: 0 0 .3rem;
+}
+
+.tema-encabezado p {
+    color: #566573;
+    font-size: 1.05rem;
+    margin: 0;
+}
+
+.destino-beige .tema-dato {
+    background: #fff;
+}
+
+.tema-dato strong {
+    font-size: 1.5rem;
+}
+
+.tema-etiquetas {
+    background: #fff;
+    justify-content: center;
+    padding: 1.2rem;
+}
+
+.destino-beige .tema-etiquetas span {
+    background: #fbf1e6;
+}
+
+.tema-invitacion {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    background: #04182a;
+    border-radius: 1.25rem;
+    padding: 2rem 2.4rem;
+    color: #fff;
+    text-decoration: none;
+}
+
+.tema-invitacion:hover {
+    color: #fff;
+}
+
+.tema-invitacion h3 {
+    font-weight: 700;
+    margin-bottom: .3rem;
+}
+
+.tema-invitacion p {
+    color: #c9d2da;
+    margin: 0;
+}
+
+.tema-invitacion span {
+    background: #c32d36;
+    border-radius: 2rem;
+    padding: .7rem 1.4rem;
+    font-weight: 700;
+}
+
+/* tarjetas sobre fondo blanco: con sombra para que se noten */
+.destino-seccion:not(.destino-beige) .lugar-card {
+    box-shadow: 0 10px 30px rgba(4, 24, 42, .08);
+}
+
+/* ===== Pagar ===== */
+.pago-webpay {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    border: 1px solid #e5e5e5;
+    border-radius: 14px;
+    padding: 1.2rem;
+    margin-bottom: .8rem;
+}
+
+.pago-webpay-logo {
+    background: #c32d36;
+    color: #fff;
+    font-weight: 800;
+    font-size: 1.4rem;
+    border-radius: 10px;
+    padding: .4rem .9rem;
 }

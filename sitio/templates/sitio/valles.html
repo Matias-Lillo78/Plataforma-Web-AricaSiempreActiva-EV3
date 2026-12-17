@@ -1,0 +1,64 @@
+{% extends "sitio/base.html" %}
+{% load static %}
+
+{% block content %}
+
+<!-- Portada con foto -->
+<section class="destino-portada" style="background-image: url('{% static 'sitio/img/destinos/valles/portada.jpg' %}');">
+    <div class="container">
+        <span class="destino-etiqueta"><i class="bi bi-geo-alt-fill"></i> ¿Dónde ir?</span>
+        <h1>Valles de Arica</h1>
+        <p>Verde en medio del desierto: frutos, geoglifos y pueblos con miles de años de historia.</p>
+    </div>
+</section>
+
+<!-- Accesos a cada valle -->
+<nav class="destino-menu">
+    <div class="container">
+        {% for v in valles %}
+            <a href="#{{ v.id }}">{{ v.nombre }}</a>
+        {% endfor %}
+    </div>
+</nav>
+
+{% for v in valles %}
+<section class="destino-seccion {% if forloop.counter == 2 %}destino-beige{% endif %}" id="{{ v.id }}">
+    <div class="container">
+
+        <!-- Resumen del valle -->
+        <div class="row g-4 g-lg-5 align-items-center mb-5">
+            <div class="col-lg-5 {% if forloop.counter == 2 %}order-lg-2{% endif %}">
+                <img src="{% static v.foto %}" class="valle-foto" alt="{{ v.nombre }}">
+            </div>
+            <div class="col-lg-7">
+                <span class="valle-frase">{{ v.frase }}</span>
+                <h2 class="valle-nombre">{{ v.nombre }}</h2>
+                <p class="valle-texto">{{ v.texto }}</p>
+                <div class="playa-etiquetas mb-3">
+                    {% for e in v.etiquetas %}<span>{{ e }}</span>{% endfor %}
+                </div>
+                <p class="valle-llegar"><i class="bi bi-signpost-2"></i> <strong>Cómo llegar:</strong> {{ v.llegar }}</p>
+            </div>
+        </div>
+
+        <!-- Imperdibles -->
+        <h3 class="valle-subtitulo">Imperdibles <span>{{ v.imperdibles|length }}</span></h3>
+        <div class="row g-4">
+            {% for foto, nombre, texto in v.imperdibles %}
+            <div class="col-md-6 col-lg-4">
+                <div class="imperdible">
+                    <img src="{% static foto %}" alt="{{ nombre }}">
+                    <div>
+                        <h4>{{ nombre }}</h4>
+                        <p>{{ texto }}</p>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+    </div>
+</section>
+{% endfor %}
+
+{% endblock content %}

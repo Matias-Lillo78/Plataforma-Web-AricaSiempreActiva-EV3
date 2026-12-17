@@ -1,7 +1,7 @@
 {% load l10n %}
 {% if lat and lng %}
 <div class="mt-3">
-    <div id="{{ mapa_id }}" style="height: 250px; border-radius: 10px;"></div>
+    <div id="{{ mapa_id }}" style="height: {{ alto|default:250 }}px; border-radius: 10px;"></div>
 </div>
 <script>
 window.addEventListener('load', function () {
@@ -13,7 +13,9 @@ window.addEventListener('load', function () {
         maxZoom: 19,
     }).addTo(mapa);
 
-    L.marker(punto).addTo(mapa);
+    // marcador rojo con el icono de bootstrap
+    const pin = L.divIcon({ className: 'pin-mapa', html: '<i class="bi bi-geo-alt-fill"></i>', iconSize: [40, 40], iconAnchor: [20, 40] });
+    L.marker(punto, { icon: pin }).addTo(mapa);
 });
 </script>
 {% endif %}

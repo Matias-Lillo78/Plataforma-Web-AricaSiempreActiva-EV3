@@ -1,0 +1,65 @@
+{% extends "sitio/base.html" %}
+{% load static %}
+
+{% block content %}
+
+<!-- Portada con foto -->
+<section class="destino-portada" style="background-image: url('{% static 'sitio/img/destinos/altiplano/portada.jpg' %}');">
+    <div class="container">
+        <span class="destino-etiqueta"><i class="bi bi-geo-alt-fill"></i> ¿Dónde ir?</span>
+        <h1>Altiplano</h1>
+        <p>Sobre los 4.000 metros: volcanes nevados, lagunas, salares y fauna andina.</p>
+    </div>
+</section>
+
+<!-- Lugares del altiplano -->
+<section class="destino-seccion">
+    <div class="container">
+        <h2 class="accesos-titulo">Lo mejor del altiplano</h2>
+        <p class="accesos-sub">Cuatro lugares que no te puedes perder en la parte más alta de la región.</p>
+
+        <div class="row g-4">
+            {% for l in lugares %}
+            <div class="col-md-6">
+                <div class="alti-card">
+                    <div class="alti-foto">
+                        <img src="{% static l.foto %}" alt="{{ l.nombre }}">
+                        <div class="alti-titulo">
+                            <span>{{ l.frase }}</span>
+                            <h3>{{ l.nombre }}</h3>
+                        </div>
+                    </div>
+                    <div class="alti-cuerpo">
+                        <p>{{ l.texto }}</p>
+                        <div class="playa-etiquetas">
+                            {% for e in l.etiquetas %}<span>{{ e }}</span>{% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Consejos para la altura -->
+<section class="destino-seccion destino-beige">
+    <div class="container">
+        <h2 class="accesos-titulo">Antes de subir</h2>
+        <p class="accesos-sub">Consejos para disfrutar la altura sin problemas.</p>
+
+        <div class="row g-4">
+            {% for icono, titulo, texto in consejos %}
+            <div class="col-md-6 col-lg-3">
+                <div class="lugar-card">
+                    <span class="acceso-icono icono-azul"><i class="bi {{ icono }}"></i></span>
+                    <h3>{{ titulo }}</h3>
+                    <p class="mb-0">{{ texto }}</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+{% endblock content %}
