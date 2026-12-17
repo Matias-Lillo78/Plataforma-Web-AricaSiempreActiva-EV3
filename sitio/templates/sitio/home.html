@@ -71,8 +71,87 @@
     </div>
 </section>
 
-<section class="mapa-seccion">
-<div class="container">
+<!-- Destinos de la region (cada uno lleva a su pagina) -->
+<section class="home-seccion">
+    <div class="container">
+        <div class="home-encabezado">
+            <div>
+                <h2 class="accesos-titulo">¿Dónde ir?</h2>
+                <p class="accesos-sub">Cinco destinos, del mar a la cordillera</p>
+            </div>
+        </div>
+
+        <div class="row row-cols-2 row-cols-md-3 row-cols-lg-5 g-3">
+            <div class="col">
+                <a href="{% url 'arica' %}" class="destino-card">
+                    <img src="{% static 'sitio/img/morro.jpg' %}" alt="Arica">
+                    <span class="destino-texto"><strong>Arica</strong>Playas, historia y sol todo el año</span>
+                </a>
+            </div>
+            <div class="col">
+                <a href="{% url 'valles' %}" class="destino-card destino-sin-foto" style="background:#5b8c51;">
+                    <i class="bi bi-tree"></i>
+                    <span class="destino-texto"><strong>Valles</strong>Azapa y Lluta: olivos y geoglifos</span>
+                </a>
+            </div>
+            <div class="col">
+                <a href="{% url 'camarones' %}" class="destino-card destino-sin-foto" style="background:#c8743c;">
+                    <i class="bi bi-water"></i>
+                    <span class="destino-texto"><strong>Camarones</strong>Quebradas, caletas y pueblos</span>
+                </a>
+            </div>
+            <div class="col">
+                <a href="{% url 'qhapaq-nan' %}" class="destino-card destino-sin-foto" style="background:#8a6a4f;">
+                    <i class="bi bi-signpost-2"></i>
+                    <span class="destino-texto"><strong>Qhapaq Ñan</strong>El Camino del Inca, Patrimonio de la Humanidad</span>
+                </a>
+            </div>
+            <div class="col">
+                <a href="{% url 'altiplano' %}" class="destino-card destino-sin-foto" style="background:#3f6f94;">
+                    <i class="bi bi-snow2"></i>
+                    <span class="destino-texto"><strong>Altiplano</strong>Lago Chungará y Parque Nacional Lauca</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Que hacer (resumen; cada tema tendra su pagina) -->
+<section class="home-seccion home-beige">
+    <div class="container">
+        <h2 class="accesos-titulo">¿Qué hacer?</h2>
+        <p class="accesos-sub">Ideas para aprovechar tu visita</p>
+
+        <div class="row g-3">
+            <div class="col-md-6 col-lg-4">
+                <a href="{% url 'que-hacer' 'aventura-deporte' %}#aventura" class="hacer-card"><span class="acceso-icono icono-coral"><i class="bi bi-bicycle"></i></span>
+                    <span><strong>Aventura</strong>Sandboard, trekking y rutas en el desierto</span></a>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <a href="{% url 'que-hacer' 'cultura-carnaval' %}#cultura" class="hacer-card"><span class="acceso-icono icono-amarillo"><i class="bi bi-bank"></i></span>
+                    <span><strong>Cultura</strong>Museos, geoglifos y la cultura Chinchorro</span></a>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <a href="{% url 'que-hacer' 'aventura-deporte' %}#deporte" class="hacer-card"><span class="acceso-icono icono-azul"><i class="bi bi-water"></i></span>
+                    <span><strong>Deporte</strong>Surf, bodyboard y deportes acuáticos</span></a>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <a href="{% url 'que-hacer' 'cultura-carnaval' %}#carnaval" class="hacer-card"><span class="acceso-icono icono-coral"><i class="bi bi-music-note-beamed"></i></span>
+                    <span><strong>Carnaval</strong>Carnaval Andino con la Fuerza del Sol</span></a>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <a href="{% url 'que-hacer' 'gastronomia-clima' %}#gastronomia" class="hacer-card"><span class="acceso-icono icono-amarillo"><i class="bi bi-egg-fried"></i></span>
+                    <span><strong>Gastronomía</strong>Aceitunas de Azapa, mariscos y cocina andina</span></a>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <a href="{% url 'que-hacer' 'gastronomia-clima' %}#clima" class="hacer-card"><span class="acceso-icono icono-azul"><i class="bi bi-brightness-high"></i></span>
+                    <span><strong>Clima</strong>Templado y soleado durante todo el año</span></a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="container seccion-aire seccion-aire-cierre">
     <div class="mapa-encabezado">
         <div>
             <h2 class="accesos-titulo" id="mapa-titulo">Actividades en el mapa</h2>
@@ -187,7 +266,6 @@
 
     <p id="contador-resultados" class="mapa-contador"></p>
     <p id="sin-resultados" class="small text-muted"></p>
-</div>
 </section>
 
 <script>

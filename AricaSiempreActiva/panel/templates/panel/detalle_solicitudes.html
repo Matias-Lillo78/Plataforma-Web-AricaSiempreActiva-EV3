@@ -1,0 +1,51 @@
+{% extends 'sitio/base.html' %}
+{% block content %}
+<section class="portada detalle-cabecera">
+    <div class="container d-flex flex-wrap justify-content-between align-items-end gap-3">
+        <div>
+            <span class="calendario-etiqueta"><i class="bi bi-bar-chart"></i> Visión global</span>
+            <h1 class="catalogo-titulo">Estadísticas de la plataforma</h1>
+            <p class="catalogo-texto">Elige una opción del menú para ver su detalle.</p>
+        </div>
+        <span class="est-fecha"><i class="bi bi-calendar3"></i> Datos al {% now "d/m/Y" %}</span>
+    </div>
+</section>
+
+<section class="detalle-cuerpo est-cuerpo">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-3">
+                {% include 'panel/menu_estadisticas.html' with activo='solicitudes' %}
+            </div>
+            <div class="col-lg-9 est-contenido">
+                <h2 class="est-seccion">Solicitudes de verificación</h2>
+                <p class="est-intro">Estado de las solicitudes de verificación de los gremios. Para revisarlas, ve al panel.</p>
+                <div class="est-panel h-auto">
+                    <div class="est-panel-titulo">
+                        <h5>Solicitudes por estado</h5>
+                        <a href="{% url 'panel' %}" class="est-ver">Ir al panel <i class="bi bi-arrow-right"></i></a>
+                    </div>
+                    <div class="dona">
+                        <div class="dona-grafico">
+                            <canvas id="dona-solicitudes"></canvas>
+                            <div class="dona-centro" id="dona-solicitudes-centro"><strong>{{ total_solicitudes }}</strong><span>solicitudes</span></div>
+                        </div>
+                        <ul class="dona-leyenda" id="dona-solicitudes-leyenda">
+                            {% for estado, cantidad in solicitudes %}
+                            <li><span class="dona-punto"></span><span class="dona-nombre">{{ estado }}</span><strong>{{ cantidad }}</strong></li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+<script>
+    dona('dona-solicitudes',
+        [{% for estado, cantidad in solicitudes %}'{{ estado }}',{% endfor %}],
+        [{% for estado, cantidad in solicitudes %}{{ cantidad }},{% endfor %}],
+        ['#8a96a0', '#e0a100', '#198754', '#c32d36']);
+</script>
+{% endblock content %}

@@ -1,0 +1,76 @@
+{% extends 'sitio/base.html' %}
+{% load static %}
+{% block content %}
+<section class="portada detalle-cabecera">
+    <div class="container d-flex flex-wrap justify-content-between align-items-end gap-3">
+        <div>
+            <span class="calendario-etiqueta"><i class="bi bi-bar-chart"></i> Visión global</span>
+            <h1 class="catalogo-titulo">Estadísticas de la plataforma</h1>
+            <p class="catalogo-texto">Elige una opción del menú para ver su detalle.</p>
+        </div>
+        <span class="est-fecha"><i class="bi bi-calendar3"></i> Datos al {% now "d/m/Y" %}</span>
+    </div>
+</section>
+
+<section class="detalle-cuerpo est-cuerpo">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-3">
+                {% include 'panel/menu_estadisticas.html' with activo='gremios' %}
+            </div>
+            <div class="col-lg-9 est-contenido">
+                <h2 class="est-seccion">Gremios registrados</h2>
+                <p class="est-intro">Estado de verificación, actividades y ventas de cada gremio.</p>
+                <div class="row g-4 mb-5">
+                    <div class="col-md-4">
+                        <div class="est-dato">
+                            <span class="est-icono icono-coral"><i class="bi bi-shop"></i></span>
+                            <small>Gremios registrados</small>
+                            <strong>{{ total }}</strong>
+                            <span class="est-nota">En toda la plataforma</span>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="est-dato">
+                            <span class="est-icono icono-verde"><i class="bi bi-patch-check"></i></span>
+                            <small>Verificados</small>
+                            <strong>{{ verificados }}</strong>
+                            <span class="est-nota">Pueden publicar actividades</span>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="est-dato">
+                            <span class="est-icono icono-amarillo"><i class="bi bi-hourglass-split"></i></span>
+                            <small>Sin verificar</small>
+                            <strong>{{ sin_verificar }}</strong>
+                            <span class="est-nota">Pendientes, observados o rechazados</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="est-panel">
+                    <h5>Gremios</h5>
+                    <div class="table-responsive">
+                        <table class="table align-middle est-tabla mb-0 tabla-paginada" data-nombre="gremios">
+                            <thead><tr><th>Empresa</th><th>Estado</th><th>Actividades</th><th>Personas inscritas</th><th class="text-end">Ingresos</th></tr></thead>
+                            <tbody>
+                                {% for g in gremios %}
+                                <tr>
+                                    <td class="fw-bold">{{ g.nombre_empresa }}</td>
+                                    <td>{% if g.verificado %}<span class="panel-badge panel-badge-verde"><i class="bi bi-patch-check-fill"></i> Verificado</span>{% else %}<span class="panel-badge panel-badge-gris">Sin verificar</span>{% endif %}</td>
+                                    <td>{{ g.num_actividades }}</td>
+                                    <td>{{ g.personas|default:0 }}</td>
+                                    <td class="text-end fw-bold text-success">${{ g.ingresos|default:0 }}</td>
+                                </tr>
+                                {% empty %}
+                                <tr><td colspan="5" class="text-muted">No hay gremios registrados.</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock content %}

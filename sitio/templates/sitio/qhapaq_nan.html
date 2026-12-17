@@ -1,0 +1,73 @@
+{% extends "sitio/base.html" %}
+{% load static %}
+
+{% block content %}
+
+<!-- Portada con foto -->
+<section class="destino-portada" style="background-image: url('{% static 'sitio/img/destinos/qhapaq/portada.jpg' %}');">
+    <div class="container">
+        <span class="destino-etiqueta"><i class="bi bi-geo-alt-fill"></i> ¿Dónde ir?</span>
+        <h1>Qhapaq Ñan</h1>
+        <p>Conoce una ruta milenaria: el Camino del Inca a su paso por Arica y Parinacota.</p>
+    </div>
+</section>
+
+<!-- Que es el Qhapaq Nan -->
+<section class="destino-seccion pb-0">
+    <div class="container">
+        <div class="row g-4 g-lg-5 align-items-center">
+            <div class="col-lg-6">
+                <span class="valle-frase">El Camino del Inca</span>
+                <h2 class="zona-nombre">¿Qué es el Qhapaq Ñan?</h2>
+                <p class="valle-texto mb-0">
+                    Fue la red de caminos del imperio inca. Por ella viajaban los chasquis,
+                    las caravanas y los productos entre la costa, la sierra y la selva.
+                </p>
+            </div>
+            <div class="col-lg-6">
+                <div class="row g-3">
+                    <div class="col-4">
+                        <div class="qhapaq-dato"><strong>6</strong><span>países la comparten</span></div>
+                    </div>
+                    <div class="col-4">
+                        <div class="qhapaq-dato"><strong>+30 mil</strong><span>kilómetros de caminos</span></div>
+                    </div>
+                    <div class="col-4">
+                        <div class="qhapaq-dato"><strong>2014</strong><span>Patrimonio de la Humanidad</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Pueblos del camino -->
+<section class="destino-seccion">
+    <div class="container">
+        <h2 class="accesos-titulo">Pueblos del camino</h2>
+        <p class="accesos-sub">Cinco paradas del Qhapaq Ñan en la región, entre la precordillera y el altiplano.</p>
+
+        <div class="row g-4 justify-content-center">
+            {% for p in paradas %}
+            <div class="col-md-6 col-lg-4">
+                <div class="parada">
+                    <div class="zona-foto">
+                        <img src="{% static p.foto %}" alt="{{ p.nombre }}">
+                        <span>{{ forloop.counter }}</span>
+                    </div>
+                    <div class="parada-cuerpo">
+                        <span class="valle-frase">{{ p.frase }}</span>
+                        <h3>{{ p.nombre }}</h3>
+                        <p>{{ p.texto }}</p>
+                        <div class="playa-etiquetas">
+                            {% for e in p.etiquetas %}<span>{{ e }}</span>{% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+{% endblock content %}

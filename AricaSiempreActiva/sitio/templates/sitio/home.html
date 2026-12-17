@@ -1,0 +1,439 @@
+{% extends "sitio/base.html" %}
+{% load static %}
+{% load l10n %}
+
+{% block content %}
+
+<section class="portada">
+    <div class="container">
+        <div class="row align-items-center g-4 g-lg-5">
+
+            <!-- Texto -->
+            <div class="col-lg-6">
+                <h1 class="portada-titulo">
+                    Región de
+                    <span>Arica y Parinacota</span>
+                </h1>
+                <p class="portada-texto">
+                    La puerta norte de entrada a nuestro hermoso país. Te recibe con el desierto
+                    más árido del mundo, mezclando playas con un atrevido altiplano.
+                </p>
+                <a href="#" class="btn btn-ver">Ver destinos</a>
+            </div>
+
+            <!-- Foto -->
+            <div class="col-lg-6">
+                <div class="portada-foto">
+                    <img src="{% static 'sitio/img/morro.jpg' %}"
+                        alt="Morro de Arica al atardecer" class="img-fluid">
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<section class="accesos">
+    <div class="container">
+        <h2 class="accesos-titulo">Explora la región</h2>
+        <p class="accesos-sub">Elige por dónde empezar</p>
+
+        <div class="row g-4">
+
+            <div class="col-12 col-md-4">
+                <a href="#" class="acceso">
+                    <span class="acceso-icono icono-coral"><i class="bi bi-geo-alt-fill"></i></span>
+                    <span class="acceso-barra"></span>
+                    <h3 class="acceso-nombre">¿Dónde ir?</h3>
+                    <p class="acceso-texto">Arica, valles, Camarones y altiplano: elige tu próximo destino.</p>
+                </a>
+            </div>
+
+            <div class="col-12 col-md-4">
+                <a href="#" class="acceso">
+                    <span class="acceso-icono icono-amarillo"><i class="bi bi-compass-fill"></i></span>
+                    <span class="acceso-barra"></span>
+                    <h3 class="acceso-nombre">¿Qué hacer?</h3>
+                    <p class="acceso-texto">Aventura, cultura, gastronomía y eventos para vivir la región.</p>
+                </a>
+            </div>
+
+            <div class="col-12 col-md-4">
+                <a href="#" class="acceso">
+                    <span class="acceso-icono icono-azul"><i class="bi bi-calendar2-check-fill"></i></span>
+                    <span class="acceso-barra"></span>
+                    <h3 class="acceso-nombre">Planifica tu viaje</h3>
+                    <p class="acceso-texto">Alojamiento, servicios y consejos para armar tu visita.</p>
+                </a>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<section class="container seccion-aire seccion-aire-cierre">
+    <div class="mapa-encabezado">
+        <div>
+            <h2 class="accesos-titulo" id="mapa-titulo">Actividades en el mapa</h2>
+            <p class="accesos-sub" id="mapa-subtitulo">Filtra por categoría y horario para encontrar tu próxima experiencia</p>
+        </div>
+        <div class="mapa-controles">
+            <div class="mapa-toggle" role="group" aria-label="Elegir qué mostrar en el mapa">
+                <button type="button" class="mapa-toggle-btn activo" id="btn-modo-actividades" data-modo="actividades">
+                    <i class="bi bi-calendar-event"></i> Actividades
+                </button>
+                <button type="button" class="mapa-toggle-btn" id="btn-modo-locales" data-modo="locales">
+                    <i class="bi bi-shop"></i> Locales
+                </button>
+            </div>
+            <button type="button" class="btn-filtros-toggle" id="btn-toggle-filtros" aria-expanded="false">
+                <i class="bi bi-sliders"></i> Filtros
+                <span class="filtros-contador d-none" id="filtros-contador"></span>
+            </button>
+        </div>
+    </div>
+
+    <div class="mapa-contenedor">
+        <div id="mapa-home"></div>
+
+        <!-- Panel de filtros: oculto por defecto, aparece flotando sobre el mapa -->
+        <div class="mapa-filtros-flotante d-none" id="panel-filtros-flotante">
+            <div class="mapa-filtros-flotante-header">
+                <strong><i class="bi bi-sliders"></i> Filtros</strong>
+                <button type="button" class="btn-cerrar-filtros" id="btn-cerrar-filtros" aria-label="Cerrar filtros">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+
+            <!-- Filtro de actividades -->
+            <div id="panel-filtro-actividades">
+                <div class="mb-3">
+                    <label for="filtro-texto" class="form-label small fw-bold">Buscar actividad</label>
+                    <div class="input-group input-group-sm">
+                        <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+                        <input type="text" id="filtro-texto" class="form-control" placeholder="Nombre de la actividad o del gremio">
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label small fw-bold d-block">Categorías</label>
+                    <div class="dropdown">
+                        <button class="btn btn-sm btn-outline-secondary dropdown-toggle w-100 text-start" type="button" id="btn-filtro-categorias" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
+                            Todas las categorías
+                        </button>
+                        <ul class="dropdown-menu p-2 filtro-categorias-menu" aria-labelledby="btn-filtro-categorias" style="max-height: 220px; overflow-y: auto;">
+                            {% for categoria in categorias %}
+                            <li>
+                                <label class="dropdown-item form-check mb-0">
+                                    <input class="form-check-input me-2 chk-categoria" type="checkbox" value="{{ categoria.id }}">
+                                    {{ categoria.nombre }}
+                                </label>
+                            </li>
+                            {% empty %}
+                            <li><span class="dropdown-item-text text-muted small">Aún no hay categorías.</span></li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label small fw-bold d-block">Horario</label>
+                    <div class="btn-group btn-group-sm w-100" role="group" aria-label="Filtro de horario">
+                        {% for valor, etiqueta in bloques_horario %}
+                        <input type="checkbox" class="btn-check chk-horario" id="horario-{{ valor }}" value="{{ valor }}" autocomplete="off" title="{{ etiqueta }}">
+                        <label class="btn btn-outline-primary horario-chip" for="horario-{{ valor }}">
+                            {% if valor == 'manana' %}<i class="bi bi-sunrise"></i> Mañana
+                            {% elif valor == 'tarde' %}<i class="bi bi-sun"></i> Tarde
+                            {% else %}<i class="bi bi-moon-stars"></i> Noche{% endif %}
+                        </label>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="mb-2">
+                    <label for="filtro-dia" class="form-label small fw-bold">Día</label>
+                    <input type="date" id="filtro-dia" class="form-control form-control-sm">
+                </div>
+
+                <button type="button" id="btn-limpiar-filtros" class="btn-limpiar-filtros">
+                    <i class="bi bi-x-circle"></i> Limpiar filtros
+                </button>
+            </div>
+
+            <!-- Filtro de locales (mapa antiguo) -->
+            <div id="panel-filtro-locales" class="d-none">
+                <div class="mb-3">
+                    <label for="filtro-categoria-local" class="form-label small fw-bold">Categoría</label>
+                    <select id="filtro-categoria-local" class="form-select form-select-sm">
+                        <option value="todas">Todas las categorías</option>
+                        {% for categoria in categorias %}
+                        <option value="{{ categoria.id }}">{{ categoria.nombre }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label for="filtro-gremio" class="form-label small fw-bold">Gremio</label>
+                    <select id="filtro-gremio" class="form-select form-select-sm">
+                        <option value="todos">Todos los locales</option>
+                        {% for gremio in locales %}
+                        <option value="{{ gremio.id }}">{{ gremio.nombre_empresa }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <p id="contador-resultados" class="mapa-contador"></p>
+    <p id="sin-resultados" class="small text-muted"></p>
+</section>
+
+<script>
+window.addEventListener('load', function () {
+    const centro = [-18.4783, -70.3126];
+    const mapa = L.map('mapa-home').setView(centro, 13);
+
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png?key={{ CARTO_KEY }}', {
+        attribution: '&copy; colaboradores de OpenStreetMap &copy; CARTO',
+        maxZoom: 19,
+    }).addTo(mapa);
+
+    const grupo = L.featureGroup().addTo(mapa);
+
+    // ---------- Datos: actividades ----------
+    const actividades = [
+        {% for actividad in actividades %}
+        {
+            id: {{ actividad.id }},
+            titulo: "{{ actividad.titulo|escapejs }}",
+            gremio: "{{ actividad.gremio.nombre_empresa|escapejs }}",
+            lugar: "{{ actividad.lugar|default:actividad.gremio.direccion|default:''|escapejs }}",
+            fecha: "{{ actividad.fecha|date:'Y-m-d' }}",
+            fechaTexto: "{{ actividad.fecha|date:'d/m/Y' }}",
+            hora: "{% if actividad.hora %}{{ actividad.hora|time:'H:i' }}{% endif %}",
+            bloque: "{{ actividad.bloque_horario|default:'' }}",
+            precio: {{ actividad.precio }},
+            categorias: [{% for c in actividad.categorias.all %}"{{ c.id }}",{% endfor %}],
+            url: "{% url 'detalle-actividad' actividad.id %}",
+            marcador: L.marker([{{ actividad.latitud|default:actividad.gremio.latitud|unlocalize }}, {{ actividad.longitud|default:actividad.gremio.longitud|unlocalize }}])
+                .bindPopup(
+                    "<strong>{{ actividad.titulo|escapejs }}</strong><br>" +
+                    "<span class='text-muted'>{{ actividad.gremio.nombre_empresa|escapejs }}</span><br>" +
+                    "<i class='bi bi-calendar-event'></i> {{ actividad.fecha|date:'d/m/Y' }}{% if actividad.hora %} · {{ actividad.hora|time:'H:i' }} hrs{% endif %}<br>" +
+                    "{% if actividad.lugar %}<i class='bi bi-geo-alt'></i> {{ actividad.lugar|escapejs }}<br>{% endif %}" +
+                    "<a href='{% url 'detalle-actividad' actividad.id %}' class='small'>Ver detalle →</a>"
+                ),
+        },
+        {% endfor %}
+    ];
+
+    // ---------- Datos: locales (gremios) ----------
+    const marcadoresLocales = {};
+    const categoriasPorGremio = {};
+    {% for gremio in locales %}
+    marcadoresLocales["{{ gremio.id }}"] = L.marker([{{ gremio.latitud|unlocalize }}, {{ gremio.longitud|unlocalize }}])
+        .bindPopup("<strong>{{ gremio.nombre_empresa|escapejs }}</strong><br>{{ gremio.direccion|default:''|escapejs }}");
+    categoriasPorGremio["{{ gremio.id }}"] = [{% for actividad in gremio.actividad_set.all %}{% if actividad.estado == 'Activa' %}{% for c in actividad.categorias.all %}"{{ c.id }}",{% endfor %}{% endif %}{% endfor %}];
+    {% endfor %}
+
+    // ---------- Elementos de UI ----------
+    const btnModoActividades = document.getElementById('btn-modo-actividades');
+    const btnModoLocales = document.getElementById('btn-modo-locales');
+    const panelActividades = document.getElementById('panel-filtro-actividades');
+    const panelLocales = document.getElementById('panel-filtro-locales');
+
+    const filtroTexto = document.getElementById('filtro-texto');
+    const checksCategoria = document.querySelectorAll('.chk-categoria');
+    const checksHorario = document.querySelectorAll('.chk-horario');
+    const filtroDia = document.getElementById('filtro-dia');
+    const btnFiltroCategorias = document.getElementById('btn-filtro-categorias');
+    const btnLimpiar = document.getElementById('btn-limpiar-filtros');
+
+    const filtroCategoriaLocal = document.getElementById('filtro-categoria-local');
+    const filtroGremio = document.getElementById('filtro-gremio');
+
+    const sinResultados = document.getElementById('sin-resultados');
+    const contador = document.getElementById('contador-resultados');
+
+    const btnToggleFiltros = document.getElementById('btn-toggle-filtros');
+    const btnCerrarFiltros = document.getElementById('btn-cerrar-filtros');
+    const panelFiltrosFlotante = document.getElementById('panel-filtros-flotante');
+    const filtrosContador = document.getElementById('filtros-contador');
+
+    function abrirFiltros() {
+        panelFiltrosFlotante.classList.remove('d-none');
+        btnToggleFiltros.classList.add('activo');
+        btnToggleFiltros.setAttribute('aria-expanded', 'true');
+    }
+
+    function cerrarFiltros() {
+        panelFiltrosFlotante.classList.add('d-none');
+        btnToggleFiltros.classList.remove('activo');
+        btnToggleFiltros.setAttribute('aria-expanded', 'false');
+    }
+
+    btnToggleFiltros.addEventListener('click', function () {
+        if (panelFiltrosFlotante.classList.contains('d-none')) {
+            abrirFiltros();
+        } else {
+            cerrarFiltros();
+        }
+    });
+    btnCerrarFiltros.addEventListener('click', cerrarFiltros);
+
+    function actualizarContadorFiltros() {
+        let activos = 0;
+        if (modo === 'actividades') {
+            if (filtroTexto.value.trim()) activos++;
+            activos += Array.from(checksCategoria).filter(c => c.checked).length;
+            activos += Array.from(checksHorario).filter(c => c.checked).length;
+            if (filtroDia.value) activos++;
+        } else {
+            if (filtroCategoriaLocal.value !== 'todas') activos++;
+            if (filtroGremio.value !== 'todos') activos++;
+        }
+        filtrosContador.textContent = activos;
+        filtrosContador.classList.toggle('d-none', activos === 0);
+    }
+
+    const mapaTitulo = document.getElementById('mapa-titulo');
+    const mapaSubtitulo = document.getElementById('mapa-subtitulo');
+    const TEXTOS_MODO = {
+        actividades: {
+            titulo: 'Actividades en el mapa',
+            subtitulo: 'Filtra por categoría y horario para encontrar tu próxima experiencia',
+        },
+        locales: {
+            titulo: 'Locales en el mapa',
+            subtitulo: 'Filtra por categoría o busca un gremio específico',
+        },
+    };
+
+    let modo = 'actividades';
+
+    function aplicarFiltrosActividades() {
+        const texto = filtroTexto.value.trim().toLowerCase();
+        const categoriasElegidas = Array.from(checksCategoria).filter(c => c.checked).map(c => c.value);
+        const horariosElegidos = Array.from(checksHorario).filter(c => c.checked).map(c => c.value);
+        const dia = filtroDia.value;
+
+        btnFiltroCategorias.textContent = categoriasElegidas.length
+            ? categoriasElegidas.length + ' categoría(s) elegida(s)'
+            : 'Todas las categorías';
+
+        grupo.clearLayers();
+        sinResultados.textContent = '';
+
+        let encontradas = 0;
+        actividades.forEach(function (a) {
+            const coincideTexto = !texto || a.titulo.toLowerCase().includes(texto) || a.gremio.toLowerCase().includes(texto);
+            const coincideCategoria = !categoriasElegidas.length || categoriasElegidas.some(id => a.categorias.includes(id));
+            const coincideHorario = !horariosElegidos.length || horariosElegidos.includes(a.bloque);
+            const coincideDia = !dia || a.fecha === dia;
+
+            if (coincideTexto && coincideCategoria && coincideHorario && coincideDia) {
+                grupo.addLayer(a.marcador);
+                encontradas++;
+            }
+        });
+
+        contador.textContent = encontradas + (encontradas === 1 ? ' actividad encontrada' : ' actividades encontradas');
+
+        if (encontradas) {
+            mapa.fitBounds(grupo.getBounds(), { padding: [40, 40], maxZoom: 15 });
+        } else {
+            mapa.setView(centro, 13);
+            sinResultados.textContent = 'No encontramos actividades con esos filtros. Prueba ajustando la búsqueda, la categoría, el horario o el día.';
+        }
+
+        actualizarContadorFiltros();
+    }
+
+    function mostrarLocalesPorCategoria(categoria) {
+        grupo.clearLayers();
+        sinResultados.textContent = '';
+
+        let encontrados = 0;
+        for (const id in marcadoresLocales) {
+            const coincide = categoria === 'todas' || categoriasPorGremio[id].includes(categoria);
+            if (coincide) {
+                grupo.addLayer(marcadoresLocales[id]);
+                encontrados++;
+            }
+            filtroGremio.querySelector('option[value="' + id + '"]').hidden = !coincide;
+        }
+
+        contador.textContent = encontrados + (encontrados === 1 ? ' local encontrado' : ' locales encontrados');
+
+        if (encontrados) {
+            mapa.fitBounds(grupo.getBounds(), { padding: [40, 40], maxZoom: 15 });
+        } else {
+            mapa.setView(centro, 13);
+            sinResultados.textContent = 'Todavía no hay locales con actividades en esta categoría.';
+        }
+
+        actualizarContadorFiltros();
+    }
+
+    function aplicarFiltrosLocales() {
+        if (filtroGremio.value !== 'todos') {
+            grupo.clearLayers();
+            const elegido = marcadoresLocales[filtroGremio.value];
+            grupo.addLayer(elegido);
+            mapa.setView(elegido.getLatLng(), 17);
+            elegido.openPopup();
+            contador.textContent = '1 local encontrado';
+            sinResultados.textContent = '';
+            actualizarContadorFiltros();
+            return;
+        }
+        mostrarLocalesPorCategoria(filtroCategoriaLocal.value);
+    }
+
+    function cambiarModo(nuevoModo) {
+        modo = nuevoModo;
+        const esActividades = modo === 'actividades';
+
+        btnModoActividades.classList.toggle('activo', esActividades);
+        btnModoLocales.classList.toggle('activo', !esActividades);
+        panelActividades.classList.toggle('d-none', !esActividades);
+        panelLocales.classList.toggle('d-none', esActividades);
+
+        const textos = TEXTOS_MODO[modo];
+        mapaTitulo.textContent = textos.titulo;
+        mapaSubtitulo.textContent = textos.subtitulo;
+
+        if (esActividades) {
+            aplicarFiltrosActividades();
+        } else {
+            aplicarFiltrosLocales();
+        }
+    }
+
+    btnModoActividades.addEventListener('click', () => cambiarModo('actividades'));
+    btnModoLocales.addEventListener('click', () => cambiarModo('locales'));
+
+    filtroTexto.addEventListener('input', aplicarFiltrosActividades);
+    checksCategoria.forEach(c => c.addEventListener('change', aplicarFiltrosActividades));
+    checksHorario.forEach(c => c.addEventListener('change', aplicarFiltrosActividades));
+    filtroDia.addEventListener('change', aplicarFiltrosActividades);
+
+    btnLimpiar.addEventListener('click', function () {
+        filtroTexto.value = '';
+        checksCategoria.forEach(c => { c.checked = false; });
+        checksHorario.forEach(c => { c.checked = false; });
+        filtroDia.value = '';
+        aplicarFiltrosActividades();
+    });
+
+    filtroCategoriaLocal.addEventListener('change', function () {
+        filtroGremio.value = 'todos';
+        mostrarLocalesPorCategoria(this.value);
+    });
+    filtroGremio.addEventListener('change', aplicarFiltrosLocales);
+
+    aplicarFiltrosActividades();
+});
+</script>
+
+{% endblock content %}

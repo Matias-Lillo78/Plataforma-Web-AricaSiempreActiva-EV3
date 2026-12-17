@@ -1,0 +1,161 @@
+{% extends 'sitio/base.html' %}
+{% load crispy_forms_tags %}
+
+{% block content %}
+<section class="portada detalle-cabecera">
+    <div class="container">
+        <span class="calendario-etiqueta"><i class="bi bi-shield-check"></i> Administración</span>
+        <h1 class="catalogo-titulo">Panel de administrador</h1>
+        <p class="catalogo-texto">Elige una opción del menú para administrar la plataforma.</p>
+    </div>
+</section>
+
+<section class="detalle-cuerpo est-cuerpo">
+    <div class="container">
+        <div class="row g-4">
+
+            <!-- Menu lateral -->
+            <div class="col-lg-3">
+                <nav class="menu-est">
+                    <a href="?seccion=solicitudes" class="{% if seccion == 'solicitudes' %}activo{% endif %}"><i class="bi bi-patch-check"></i> Solicitudes</a>
+                    <a href="?seccion=gremios" class="{% if seccion == 'gremios' %}activo{% endif %}"><i class="bi bi-shop"></i> Gremios</a>
+                    <a href="?seccion=categorias" class="{% if seccion == 'categorias' %}activo{% endif %}"><i class="bi bi-tags"></i> Categorías</a>
+                    <a href="?seccion=decisiones" class="{% if seccion == 'decisiones' %}activo{% endif %}"><i class="bi bi-clock-history"></i> Últimas decisiones</a>
+                </nav>
+            </div>
+
+            <!-- Contenido de la seccion elegida -->
+            <div class="col-lg-9 est-contenido">
+                {% if seccion == 'gremios' %}
+                <h2 class="est-seccion">Gremios</h2>
+                <div class="est-panel">
+                    <div class="table-responsive">
+                        <table class="table align-middle est-tabla mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Empresa</th>
+                                    <th>Usuario</th>
+                                    <th>Contacto</th>
+                                    <th>Estado</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for g in gremios %}
+                                <tr>
+                                    <td class="fw-bold">{{ g.nombre_empresa }}</td>
+                                    <td>{{ g.perfil.usuario.username }}</td>
+                                    <td>{{ g.contacto }}</td>
+                                    <td>
+                                        {% if g.verificado %}
+                                            <span class="panel-badge panel-badge-verde"><i class="bi bi-patch-check-fill"></i> Verificado</span>
+                                        {% else %}
+                                            <span class="panel-badge panel-badge-gris">Sin verificar</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr><td colspan="4" class="text-muted">No hay gremios registrados.</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                {% elif seccion == 'categorias' %}
+                <h2 class="est-seccion">Categorías</h2>
+                <div class="row g-4">
+                    <div class="col-lg-7">
+                        <div class="est-panel">
+                            {% for categoria in categorias %}
+                            <div class="panel-categoria">
+                                <span><strong>{{ categoria.nombre }}</strong> <small class="text-muted">· {{ categoria.total }} actividad(es)</small></span>
+                                <form method="post" action="{% url 'eliminar-categoria' categoria.id %}">
+                                    {% csrf_token %}
+                                    <button class="btn btn-outline-danger btn-sm"><i class="bi bi-trash"></i> Eliminar</button>
+                                </form>
+                            </div>
+                            {% empty %}
+                            <p class="text-muted mb-0">No hay categorías.</p>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="col-lg-5">
+                        <div class="est-panel panel-nueva">
+                            <h5><i class="bi bi-plus-circle"></i> Nueva categoría</h5>
+                            <form method="post" action="{% url 'crear-categoria' %}">
+                                {% csrf_token %}
+                                {{ form|crispy }}
+                                <button class="btn btn-ver w-100">Agregar categoría</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                {% elif seccion == 'decisiones' %}
+                <h2 class="est-seccion">Últimas decisiones</h2>
+                <div class="est-panel">
+                    <div class="table-responsive">
+                        <table class="table align-middle est-tabla mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Fecha</th>
+                                    <th>Administrador</th>
+                                    <th>Gremio</th>
+                                    <th>Cambio</th>
+                                    <th>Mensaje</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for h in historial %}
+                                <tr>
+                                    <td class="text-nowrap">{{ h.fecha_cambio|date:"d/m/Y" }}</td>
+                                    <td>{{ h.administrador }}</td>
+                                    <td class="fw-bold">{{ h.certificacion.gremio }}</td>
+                                    <td class="text-nowrap">{{ h.estado_anterior }} <i class="bi bi-arrow-right text-muted"></i> <strong>{{ h.estado_nuevo }}</strong></td>
+                                    <td class="text-muted">{{ h.observaciones }}</td>
+                                </tr>
+                                {% empty %}
+                                <tr><td colspan="5" class="text-muted">Aún no hay decisiones.</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                {% else %}
+                <h2 class="est-seccion">Solicitudes de verificación <span class="panel-contador">{{ pendientes|length }}</span></h2>
+                <div class="est-panel">
+                    <div class="table-responsive">
+                        <table class="table align-middle est-tabla mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Gremio</th>
+                                    <th>Fecha solicitud</th>
+                                    <th>RUT empresa</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for c in pendientes %}
+                                <tr>
+                                    <td class="fw-bold">{{ c.gremio.nombre_empresa }}</td>
+                                    <td>{{ c.fecha_solicitud|date:"d/m/Y" }}</td>
+                                    <td>{{ c.antecedentes }}</td>
+                                    <td class="text-end">
+                                        <a href="{% url 'revisar-certificacion' c.id %}" class="btn btn-ver btn-sm"><i class="bi bi-file-earmark-text"></i> Revisar documentos</a>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr><td colspan="4" class="text-muted py-4 text-center"><i class="bi bi-check2-circle"></i> No hay solicitudes pendientes.</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+        </div>
+    </div>
+</section>
+{% endblock content %}
