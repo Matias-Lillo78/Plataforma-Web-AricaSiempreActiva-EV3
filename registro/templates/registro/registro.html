@@ -49,7 +49,7 @@
                                     {% endif %}
                                     {{ campo|as_crispy_field }}
                                 {% endfor %}
-                                {% include 'sitio/_mapa_selector.html' with lat_field_id='id_gremio-latitud' lng_field_id='id_gremio-longitud' mapa_id='mapa-gremio' error=gremio_form.latitud.errors %}
+                                <p class="cuenta-nota"><i class="bi bi-geo-alt"></i> La dirección y el mapa los podrás agregar en tu perfil cuando tu gremio esté verificado.</p>
                                 <button type="submit" class="btn-cuenta mt-3">Crear cuenta de gremio</button>
                             </form>
                         </div>

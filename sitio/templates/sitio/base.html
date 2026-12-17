@@ -16,10 +16,36 @@
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
         integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/notyf@3/notyf.min.css">
+    <!-- Vanilla DataTables (hoy se llama simple-datatables): paginacion y buscador en las tablas -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/simple-datatables@9.2.2/dist/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/simple-datatables@9.2.2/dist/umd/simple-datatables.js"></script>
     {% load static %}
-    <link rel="stylesheet" href="{% static '/sitio/css/style.css' %}?v=7" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/notyf@3/notyf.min.css">
+    <link rel="stylesheet" href="{% static '/sitio/css/style.css' %}?v=6" />
     <script>
+        // toda tabla con la clase "tabla-paginada" queda con paginas de 5 filas y buscador
+        document.addEventListener('DOMContentLoaded', function () {
+            document.querySelectorAll('.tabla-paginada').forEach(function (tabla) {
+                // si la tabla esta vacia (fila de "no hay datos") se deja como esta
+                if (tabla.querySelector('td[colspan]')) {
+                    return;
+                }
+                // lo que muestra la tabla (actividades, pagos...) viene en data-nombre
+                const nombre = tabla.dataset.nombre || 'filas';
+                new simpleDatatables.DataTable(tabla, {
+                    perPage: 5,
+                    perPageSelect: [5, 10, 20],
+                    sortable: false,
+                    labels: {
+                        placeholder: 'Buscar...',
+                        perPage: nombre + ' por página',
+                        noRows: 'No hay datos',
+                        noResults: 'No se encontraron resultados',
+                        info: 'Mostrando {end} de {rows} ' + nombre
+                    }
+                });
+            });
+        });
+
         function dona(id, etiquetas, valores, colores) {
             if (!document.getElementById(id)) {
                 return;
@@ -150,21 +176,21 @@
                     <li class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">¿Dónde ir?</a>
                         <ul class="dropdown-menu">
-                            <li><a class="dropdown-item" href="#">Arica</a></li>
-                            <li><a class="dropdown-item" href="#">Valles</a></li>
-                            <li><a class="dropdown-item" href="#">Camarones</a></li>
-                            <li><a class="dropdown-item" href="#">Altiplano</a></li>
+                            <li><a class="dropdown-item" href="{% url 'arica' %}">Arica</a></li>
+                            <li><a class="dropdown-item" href="{% url 'valles' %}">Valles</a></li>
+                            <li><a class="dropdown-item" href="{% url 'camarones' %}">Camarones</a></li>
+                            <li><a class="dropdown-item" href="{% url 'qhapaq-nan' %}">Qhapaq Ñan</a></li>
+                            <li><a class="dropdown-item" href="{% url 'altiplano' %}">Altiplano</a></li>
                         </ul>
                     </li>
 
                     <li class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">¿Qué hacer?</a>
                         <ul class="dropdown-menu">
-                            <li><a class="dropdown-item" href="#">Aventura y Deporte</a></li>
-                            <li><a class="dropdown-item" href="#">Cultura y Carnaval</a></li>
-                            <li><a class="dropdown-item" href="#">Gastronomía y Clima</a></li>
-                            <li><hr class="dropdown-divider"></li>
-                            <li><a class="dropdown-item" href="#">Eventos</a></li>
+                            <li><a class="dropdown-item" href="{% url 'que-hacer' 'aventura-deporte' %}">Aventura y Deporte</a></li>
+                            <li><a class="dropdown-item" href="{% url 'que-hacer' 'cultura-carnaval' %}">Cultura y Carnaval</a></li>
+                            <li><a class="dropdown-item" href="{% url 'que-hacer' 'gastronomia-clima' %}">Gastronomía y Clima</a></li>
+                            
                         </ul>
                     </li>
 
@@ -187,12 +213,15 @@
                     <li class="nav-item">
                         <a class="nav-link" href="{% url 'estadisticas-gremio' %}"> Estadísticas</a>
                     </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'perfil-gremio' %}">Mi perfil</a>
+                    </li>
                     {% elif user.perfil.rol.nombre == 'Turista' %}
                     <li class="nav-item">
-                        <a class="nav-link" href="{% url 'ver-carrito' %}"><i class="bi bi-cart"></i> Carrito</a>
+                        <a class="nav-link" href="{% url 'ver-carrito' %}"> Carrito</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="{% url 'mis-inscripciones' %}"><i class="bi bi-clock-history"></i> Mis inscripciones</a>
+                        <a class="nav-link" href="{% url 'mis-inscripciones' %}"> Mis inscripciones</a>
                     </li>
                     {% elif user.perfil.rol.nombre == 'Administrador' %}
                     <li class="nav-item">

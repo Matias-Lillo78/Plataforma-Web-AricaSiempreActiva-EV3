@@ -18,7 +18,7 @@
                     {% if item.actividad.imagen %}<img src="{{ item.actividad.imagen.url }}" class="carrito-foto" alt="">{% else %}<img src="{% static 'sitio/img/morro.jpg' %}" class="carrito-foto" alt="">{% endif %}
                     <div class="carrito-info">
                         <h5>{{ item.actividad.titulo }}</h5>
-                        <small class="text-muted d-block mb-2"><i class="bi bi-calendar-event"></i> {{ item.actividad.fecha }} · ${{ item.actividad.precio }} por persona</small>
+                        <small class="text-muted d-block mb-2"><i class="bi bi-calendar-event"></i> {{ item.actividad.fecha }}{% if item.horario %} · <strong class="text-dark">{{ item.horario.hora|time:"H:i" }} hrs</strong>{% endif %} · ${{ item.actividad.precio }} por persona</small>
                         <div class="carrito-stepper">
                             <a href="{% url 'disminuir-carrito' item.id %}" class="{% if item.cantidad <= 1 %}disabled{% endif %}"><i class="bi bi-dash"></i></a>
                             <span>{{ item.cantidad }}</span>
@@ -36,7 +36,7 @@
                 <div class="detalle-card carrito-resumen">
                     <h5 class="fw-bold mb-3">Resumen del pedido</h5>
                     {% for item in items %}
-                        <div class="carrito-linea"><span>{{ item.actividad.titulo }} × {{ item.cantidad }}</span><span>${{ item.sub_total }}</span></div>
+                        <div class="carrito-linea"><span>{{ item.actividad.titulo }}{% if item.horario %} ({{ item.horario }}){% endif %} × {{ item.cantidad }}</span><span>${{ item.sub_total }}</span></div>
                     {% endfor %}
                     <hr>
                     <div class="d-flex justify-content-between align-items-end mb-3">

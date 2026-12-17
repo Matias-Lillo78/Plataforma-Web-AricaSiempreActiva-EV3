@@ -1,0 +1,130 @@
+{% extends "sitio/base.html" %}
+{% load static %}
+
+{% block content %}
+
+<!-- Portada con foto -->
+<section class="destino-portada" style="background-image: url('{% static 'sitio/img/morro.jpg' %}');">
+    <div class="container">
+        <span class="destino-etiqueta"><i class="bi bi-geo-alt-fill"></i> ¿Dónde ir?</span>
+        <h1>Arica</h1>
+        <p>La ciudad de la eterna primavera: playas, historia y sol todo el año.</p>
+    </div>
+</section>
+
+<!-- Accesos a cada parte de la pagina -->
+<nav class="destino-menu">
+    <div class="container">
+        <a href="#playas">Playas</a>
+        {% for l in lugares %}
+            <a href="#{{ l.id }}">{{ l.nombre }}</a>
+        {% endfor %}
+    </div>
+</nav>
+
+<!-- Playas -->
+<section class="destino-seccion" id="playas">
+    <div class="container">
+        <h2 class="accesos-titulo">Playas de Arica</h2>
+        <p class="accesos-sub">Aguas cálidas y clima templado todo el año. Elige la que más te acomode.</p>
+
+        <div class="row g-4">
+            {% for p in playas %}
+            <div class="col-md-6">
+                <div class="playa-card">
+                    <div class="playa-foto">
+                        <img src="{% static p.foto %}" alt="{{ p.nombre }}">
+                        <span class="playa-sector">{{ p.sector }}</span>
+                    </div>
+                    <div class="playa-cuerpo">
+                        <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+                            <h3>{{ p.nombre }}</h3>
+                            {% if p.apta %}
+                                <span class="playa-apta"><i class="bi bi-check-circle-fill"></i> Apta para baño</span>
+                            {% else %}
+                                <span class="playa-apta no-apta"><i class="bi bi-exclamation-triangle-fill"></i> No apta para baño</span>
+                            {% endif %}
+                        </div>
+                        <p>{{ p.texto }}</p>
+                        <div class="playa-etiquetas">
+                            {% for e in p.etiquetas %}<span>{{ e }}</span>{% endfor %}
+                        </div>
+
+                        <!-- mas informacion: se abre con el boton (collapse de bootstrap) -->
+                        <div class="collapse" id="info-{{ p.id }}">
+                            <div class="playa-info">
+                                <div><i class="bi bi-signpost-2"></i><span><strong>Cómo llegar</strong>{{ p.llegar }}</span></div>
+                                <div><i class="bi bi-sun"></i><span><strong>Qué hacer</strong>{{ p.hacer }}</span></div>
+                            </div>
+                        </div>
+                        <button class="btn-mas" type="button" data-bs-toggle="collapse" data-bs-target="#info-{{ p.id }}">
+                            Ver más <i class="bi bi-chevron-down"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Otros lugares de Arica -->
+<section class="destino-seccion destino-beige">
+    <div class="container">
+        <h2 class="accesos-titulo">Más lugares en Arica</h2>
+        <p class="accesos-sub">Naturaleza, historia y cultura a pocos minutos del centro.</p>
+
+        <div class="row g-4">
+            {% for l in lugares %}
+            <div class="col-md-6 col-lg-4" id="{{ l.id }}">
+                <div class="lugar-card">
+                    <span class="acceso-icono {{ l.color }}"><i class="bi {{ l.icono }}"></i></span>
+                    <h3>{{ l.nombre }}</h3>
+                    <p>{{ l.texto }}</p>
+                    <div class="playa-etiquetas">
+                        {% for e in l.etiquetas %}<span>{{ e }}</span>{% endfor %}
+                    </div>
+
+                    <!-- abre una ventana con los datos para la visita (modal de bootstrap) -->
+                    <button class="btn-mas" type="button" data-bs-toggle="modal" data-bs-target="#modal-{{ l.id }}">
+                        Ver más <i class="bi bi-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+            {% endfor %}
+
+            <!-- invitacion al catalogo -->
+            <div class="col-md-6 col-lg-4">
+                <a href="{% url 'lista-actividades' %}" class="lugar-card lugar-invitacion">
+                    <i class="bi bi-compass"></i>
+                    <h3>¿Quieres vivirlo con un guía?</h3>
+                    <p>Revisa las actividades de los gremios verificados.</p>
+                    <span>Ver servicios turísticos <i class="bi bi-arrow-right"></i></span>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Ventanas con los datos de cada lugar -->
+{% for l in lugares %}
+<div class="modal fade" id="modal-{{ l.id }}" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content lugar-modal">
+            <div class="d-flex align-items-center gap-3 mb-3">
+                <span class="acceso-icono {{ l.color }}"><i class="bi {{ l.icono }}"></i></span>
+                <h3 class="m-0 flex-grow-1">{{ l.nombre }}</h3>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <p>{{ l.texto }}</p>
+            <div class="playa-info">
+                {% for icono, titulo, texto in l.datos %}
+                <div><i class="bi {{ icono }}"></i><span><strong>{{ titulo }}</strong>{{ texto }}</span></div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+{% endblock content %}

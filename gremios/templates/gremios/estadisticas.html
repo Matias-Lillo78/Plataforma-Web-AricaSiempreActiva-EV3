@@ -6,7 +6,7 @@
         <div>
             <span class="calendario-etiqueta"><i class="bi bi-shop"></i> {{ gremio.nombre_empresa }}</span>
             <h1 class="catalogo-titulo">Estadísticas de mis actividades</h1>
-            <p class="catalogo-texto">Ventas, participación y opiniones de tus actividades.</p>
+            <p class="catalogo-texto">Elige una opción del menú para ver su detalle.</p>
         </div>
         <span class="est-fecha"><i class="bi bi-calendar3"></i> Datos al {{ hoy|date:"d/m/Y" }}</span>
     </div>
@@ -14,55 +14,242 @@
 
 <section class="detalle-cuerpo est-cuerpo">
     <div class="container">
+        <div class="row g-4">
 
-        <!-- Tarjetas principales -->
-        <div class="row g-4 mb-5">
-            <div class="col-sm-6 col-lg-3">
-                <a href="{% url 'estadisticas-gremio-ventas' %}" class="est-dato est-link">
-                    <span class="est-icono icono-verde"><i class="bi bi-cash-stack"></i></span>
-                    <small>Ingresos totales</small>
-                    <strong class="text-success">${{ ingresos }}</strong>
-                    <span class="est-nota">{{ total_pagos }} pagos aprobados</span>
-                    <span class="est-ver">Ver ventas <i class="bi bi-arrow-right"></i></span>
-                </a>
+            <!-- Menu lateral -->
+            <div class="col-lg-3">
+                <nav class="menu-est">
+                    <a href="?seccion=resumen" class="{% if seccion == 'resumen' %}activo{% endif %}">
+                        <i class="bi bi-grid"></i> Resumen
+                    </a>
+                    <a href="?seccion=ventas" class="{% if seccion == 'ventas' %}activo{% endif %}">
+                        <i class="bi bi-cash-stack"></i> Ventas
+                    </a>
+                    <a href="?seccion=cupos" class="{% if seccion == 'cupos' %}activo{% endif %}">
+                        <i class="bi bi-door-open"></i> Cupos
+                    </a>
+                    <a href="?seccion=actividades" class="{% if seccion == 'actividades' %}activo{% endif %}">
+                        <i class="bi bi-compass"></i> Actividades
+                    </a>
+                    <a href="?seccion=opiniones" class="{% if seccion == 'opiniones' %}activo{% endif %}">
+                        <i class="bi bi-star"></i> Opiniones
+                    </a>
+                </nav>
             </div>
-            <div class="col-sm-6 col-lg-3">
-                <div class="est-dato">
-                    <span class="est-icono icono-amarillo"><i class="bi bi-calendar-check"></i></span>
-                    <small>Este mes</small>
-                    <strong>${{ este_mes }}</strong>
-                    <span class="est-nota {% if diferencia >= 0 %}text-success{% else %}text-danger{% endif %}">
-                        {% if mes_anterior %}
-                            {% if diferencia >= 0 %}<i class="bi bi-arrow-up-right"></i> +{% else %}<i class="bi bi-arrow-down-right"></i> {% endif %}{% widthratio diferencia mes_anterior 100 %}% que el mes pasado
-                        {% else %}
-                            <span class="text-muted">Sin ventas el mes pasado</span>
-                        {% endif %}
-                    </span>
-                </div>
-            </div>
-            <div class="col-sm-6 col-lg-3">
-                <div class="est-dato">
-                    <span class="est-icono icono-azul"><i class="bi bi-people"></i></span>
-                    <small>Personas inscritas</small>
-                    <strong>{{ personas }}</strong>
-                    <span class="est-nota">En {{ actividades|length }} actividad{{ actividades|length|pluralize:"es" }}</span>
-                </div>
-            </div>
-            <div class="col-sm-6 col-lg-3">
-                <a href="{% url 'estadisticas-gremio-opiniones' %}" class="est-dato est-link">
-                    <span class="est-icono icono-coral"><i class="bi bi-star"></i></span>
-                    <small>Valoración promedio</small>
-                    <strong>{% if promedio %}{{ promedio|floatformat:1 }} <img src="{% static 'sitio/img/blackstar.svg' %}" class="est-estrella" alt="">{% else %}—{% endif %}</strong>
-                    <span class="est-nota">{{ total_opiniones }} opiniones</span>
-                    <span class="est-ver">Ver opiniones <i class="bi bi-arrow-right"></i></span>
-                </a>
-            </div>
-        </div>
 
-        <!-- Graficos de anillo -->
-        <div class="row g-4 mb-5">
-            <div class="col-lg-6">
-                <div class="est-panel">
+            <!-- Contenido de la seccion elegida -->
+            <div class="col-lg-9 est-contenido">
+
+                {% if seccion == 'ventas' %}
+                <h2 class="est-seccion">Ventas</h2>
+                <div class="row g-4 mb-4">
+                    <div class="col-md-4">
+                        <div class="est-dato">
+                            <span class="est-icono icono-coral"><i class="bi bi-graph-up"></i></span>
+                            <small>Este mes</small>
+                            <strong>${{ este_mes }}</strong>
+                            <span class="est-nota">{{ hoy|date:"F Y"|capfirst }}</span>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="est-dato">
+                            <span class="est-icono icono-azul"><i class="bi bi-clock-history"></i></span>
+                            <small>Mes anterior</small>
+                            <strong>${{ mes_anterior }}</strong>
+                            <span class="est-nota">El mes pasado</span>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="est-dato {% if diferencia >= 0 %}est-sube{% else %}est-baja{% endif %}">
+                            <span class="est-icono">{% if diferencia >= 0 %}<i class="bi bi-arrow-up-right"></i>{% else %}<i class="bi bi-arrow-down-right"></i>{% endif %}</span>
+                            <small>Diferencia</small>
+                            <strong>{% if diferencia >= 0 %}+{% endif %}${{ diferencia }}</strong>
+                            <span class="est-nota">{% if mes_anterior %}{% if diferencia >= 0 %}+{% endif %}{% widthratio diferencia mes_anterior 100 %}% que el mes anterior{% else %}Sin ventas el mes anterior{% endif %}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="est-panel h-auto mb-4">
+                    <h5>Ganancias por mes <small>{{ hoy.year }}</small></h5>
+                    {% if total_año %}
+                    <div class="est-resumen">
+                        <div><small>Total {{ hoy.year }}</small><strong>${{ total_año }}</strong></div>
+                        <div><small>Pagos aprobados</small><strong>{{ total_pagos }}</strong></div>
+                    </div>
+                    <div class="est-grafico"><canvas id="grafico-meses"></canvas></div>
+                    {% else %}
+                    <div class="est-vacio">
+                        <i class="bi bi-bag-x"></i>
+                        <strong>Sin ventas este año</strong>
+                        <span>Cuando los turistas paguen tus actividades, aparecerán aquí.</span>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div class="est-panel h-auto">
+                    <h5>Pagos</h5>
+                    <div class="table-responsive">
+                        <table class="table align-middle est-tabla mb-0 tabla-paginada" data-nombre="pagos">
+                            <thead><tr><th>Fecha</th><th>Turista</th><th>Actividad</th><th>Código</th><th class="text-end">Monto</th></tr></thead>
+                            <tbody>
+                                {% for p in pagos %}
+                                <tr>
+                                    <td>{{ p.fecha|date:"d/m/Y" }}</td>
+                                    <td>{{ p.inscripcion.turista.usuario.get_full_name|default:p.inscripcion.turista.usuario.username }}</td>
+                                    <td>{{ p.inscripcion.actividad.titulo }}</td>
+                                    <td class="font-monospace small">{{ p.codigo_transaccion }}</td>
+                                    <td class="text-end fw-bold text-success">${{ p.monto }}</td>
+                                </tr>
+                                {% empty %}
+                                <tr><td colspan="5" class="text-muted">Aún no hay pagos.</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                {% elif seccion == 'cupos' %}
+                <h2 class="est-seccion">Ocupación de cupos</h2>
+                <div class="est-panel h-auto mb-4">
+                    <h5>Todas tus actividades</h5>
+                    <div class="dona">
+                        <div class="dona-grafico">
+                            <canvas id="dona-cupos"></canvas>
+                            <div class="dona-centro" id="dona-cupos-centro"><strong>{{ total_cupos }}</strong><span>cupos</span></div>
+                        </div>
+                        <ul class="dona-leyenda" id="dona-cupos-leyenda">
+                            {% for nombre, cantidad in cupos %}
+                            <li><span class="dona-punto"></span><span class="dona-nombre">{{ nombre }}</span><strong>{{ cantidad }}</strong></li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+                <div class="est-panel h-auto">
+                    <h5>Por actividad</h5>
+                    {% for a in actividades %}
+                    <div class="est-fila">
+                        <div class="d-flex justify-content-between">
+                            <span>{{ a.titulo }}</span>
+                            <span><strong>{{ a.personas|default:0 }}</strong> inscritos · {{ a.cupo_maximo }} libres</span>
+                        </div>
+                        <div class="progress">
+                            {% with total=a.personas|default:0|add:a.cupo_maximo %}
+                            <div class="progress-bar est-barra-roja" style="width: {% widthratio a.personas|default:0 total 100 %}%"></div>
+                            {% endwith %}
+                        </div>
+                    </div>
+                    {% empty %}
+                    <p class="text-muted mb-0">Aún no publicas actividades.</p>
+                    {% endfor %}
+                </div>
+
+                {% elif seccion == 'actividades' %}
+                <h2 class="est-seccion">Rendimiento por actividad</h2>
+                <div class="est-panel h-auto">
+                    <div class="table-responsive">
+                        <table class="table align-middle est-tabla mb-0 tabla-paginada" data-nombre="actividades">
+                            <thead>
+                                <tr><th>Actividad</th><th>Inscritos</th><th>Cupos libres</th><th>Nota</th><th class="text-end">Ingresos</th></tr>
+                            </thead>
+                            <tbody>
+                                {% for a in actividades %}
+                                <tr>
+                                    <td><strong>{{ a.titulo }}</strong><br><small class="text-muted">{{ a.fecha|date:"d/m/Y" }}</small></td>
+                                    <td>{{ a.personas|default:0 }}</td>
+                                    <td>{% if a.cupo_maximo %}{{ a.cupo_maximo }}{% else %}<span class="text-danger fw-bold">Agotada</span>{% endif %}</td>
+                                    <td>{% if a.nota %}<img src="{% static 'sitio/img/blackstar.svg' %}" class="est-estrella" alt=""> {{ a.nota|floatformat:1 }}{% else %}—{% endif %}</td>
+                                    <td class="text-end fw-bold text-success">${{ a.ingresos|default:0 }}</td>
+                                </tr>
+                                {% empty %}
+                                <tr><td colspan="5" class="text-muted">Aún no publicas actividades.</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                {% elif seccion == 'opiniones' %}
+                <h2 class="est-seccion">Opiniones</h2>
+                <div class="row g-4">
+                    <div class="col-xl-5">
+                        <div class="est-panel h-auto">
+                            <h5>Distribución de notas</h5>
+                            <div class="dona">
+                                <div class="dona-grafico">
+                                    <canvas id="dona-notas"></canvas>
+                                    <div class="dona-centro" id="dona-notas-centro">
+                                        <strong>{% if promedio %}{{ promedio|floatformat:1 }}{% else %}—{% endif %}</strong><span>promedio</span>
+                                    </div>
+                                </div>
+                                <ul class="dona-leyenda" id="dona-notas-leyenda">
+                                    {% for nota, cantidad in notas %}
+                                    <li><span class="dona-punto"></span><span class="dona-nombre">{{ nota }} estrella{{ nota|pluralize }}</span><strong>{{ cantidad }}</strong></li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-7">
+                        <div class="est-panel h-auto">
+                            <h5>Todas las opiniones <small>{{ total_opiniones }}</small></h5>
+                            {% for c in opiniones %}
+                            <div class="g-opinion">
+                                <div class="d-flex justify-content-between">
+                                    <strong>{{ c.turista.usuario.get_full_name|default:c.turista.usuario.username }}</strong>
+                                    <span class="est-valor"><img src="{% static 'sitio/img/blackstar.svg' %}" class="est-estrella" alt=""> {{ c.valoracion }}</span>
+                                </div>
+                                <p>{{ c.texto }}</p>
+                                <small>{{ c.experiencia.titulo }} · {{ c.fecha|date:"d/m/Y" }}</small>
+                            </div>
+                            {% empty %}
+                            <div class="est-vacio">
+                                <i class="bi bi-chat-left"></i>
+                                <strong>Aún no tienes opiniones</strong>
+                                <span>Los turistas inscritos pueden opinar sobre tus actividades.</span>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+
+                {% else %}
+                <h2 class="est-seccion">Resumen</h2>
+                <div class="row g-4 mb-4">
+                    <div class="col-md-6">
+                        <a href="?seccion=ventas" class="est-dato est-link">
+                            <span class="est-icono icono-verde"><i class="bi bi-cash-stack"></i></span>
+                            <small>Ingresos totales</small>
+                            <strong class="text-success">${{ ingresos }}</strong>
+                            <span class="est-nota">{{ total_pagos }} pagos aprobados</span>
+                        </a>
+                    </div>
+                    <div class="col-md-6">
+                        <a href="?seccion=ventas" class="est-dato est-link">
+                            <span class="est-icono icono-amarillo"><i class="bi bi-calendar-check"></i></span>
+                            <small>Este mes</small>
+                            <strong>${{ este_mes }}</strong>
+                            <span class="est-nota">{% if mes_anterior %}{% if diferencia >= 0 %}+{% endif %}{% widthratio diferencia mes_anterior 100 %}% que el mes pasado{% else %}Sin ventas el mes pasado{% endif %}</span>
+                        </a>
+                    </div>
+                    <div class="col-md-6">
+                        <a href="?seccion=cupos" class="est-dato est-link">
+                            <span class="est-icono icono-azul"><i class="bi bi-people"></i></span>
+                            <small>Personas inscritas</small>
+                            <strong>{{ personas }}</strong>
+                            <span class="est-nota">{{ libres }} cupos libres</span>
+                        </a>
+                    </div>
+                    <div class="col-md-6">
+                        <a href="?seccion=opiniones" class="est-dato est-link">
+                            <span class="est-icono icono-coral"><i class="bi bi-star"></i></span>
+                            <small>Valoración</small>
+                            <strong>{% if promedio %}{{ promedio|floatformat:1 }} <img src="{% static 'sitio/img/blackstar.svg' %}" class="est-estrella" alt="">{% else %}—{% endif %}</strong>
+                            <span class="est-nota">{{ total_opiniones }} opiniones</span>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="est-panel h-auto">
                     <h5>Ingresos por actividad</h5>
                     {% if ingresos %}
                     <div class="dona dona-dinero">
@@ -84,88 +271,34 @@
                     </div>
                     {% endif %}
                 </div>
-            </div>
-            <div class="col-lg-6">
-                <div class="est-panel">
-                    <h5>Ocupación de cupos</h5>
-                    <div class="dona">
-                        <div class="dona-grafico">
-                            <canvas id="dona-cupos"></canvas>
-                            <div class="dona-centro" id="dona-cupos-centro"><strong>{{ total_cupos }}</strong><span>cupos</span></div>
-                        </div>
-                        <ul class="dona-leyenda" id="dona-cupos-leyenda">
-                            {% for nombre, cantidad in cupos %}
-                            <li><span class="dona-punto"></span><span class="dona-nombre">{{ nombre }}</span><strong>{{ cantidad }}</strong></li>
-                            {% endfor %}
-                        </ul>
-                    </div>
-                </div>
+                {% endif %}
+
             </div>
         </div>
-
-        <!-- Rendimiento de cada actividad -->
-        <div class="row g-4">
-            <div class="col-lg-8">
-                <div class="est-panel">
-                    <h5>Rendimiento por actividad</h5>
-                    <div class="table-responsive">
-                        <table class="table align-middle est-tabla mb-0">
-                            <thead>
-                                <tr><th>Actividad</th><th>Inscritos</th><th>Cupos libres</th><th>Nota</th><th class="text-end">Ingresos</th></tr>
-                            </thead>
-                            <tbody>
-                                {% for a in actividades %}
-                                <tr>
-                                    <td><strong>{{ a.titulo }}</strong><br><small class="text-muted">{{ a.fecha }}</small></td>
-                                    <td>{{ a.personas|default:0 }}</td>
-                                    <td>{% if a.cupo_maximo %}{{ a.cupo_maximo }}{% else %}<span class="text-danger fw-bold">Agotada</span>{% endif %}</td>
-                                    <td>{% if a.nota %}<img src="{% static 'sitio/img/blackstar.svg' %}" class="est-estrella" alt=""> {{ a.nota|floatformat:1 }}{% else %}—{% endif %}</td>
-                                    <td class="text-end fw-bold text-success">${{ a.ingresos|default:0 }}</td>
-                                </tr>
-                                {% empty %}
-                                <tr><td colspan="5" class="text-muted">Aún no publicas actividades.</td></tr>
-                                {% endfor %}
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Ultimas opiniones -->
-            <div class="col-lg-4">
-                <div class="est-panel">
-                    <div class="est-panel-titulo">
-                        <h5>Últimas opiniones</h5>
-                        <a href="{% url 'estadisticas-gremio-opiniones' %}" class="est-ver">Ver todas <i class="bi bi-arrow-right"></i></a>
-                    </div>
-                    {% for c in ultimas_opiniones %}
-                    <div class="g-opinion">
-                        <div class="d-flex justify-content-between">
-                            <strong>{{ c.turista.usuario.get_full_name|default:c.turista.usuario.username }}</strong>
-                            <span class="est-valor"><img src="{% static 'sitio/img/blackstar.svg' %}" class="est-estrella" alt=""> {{ c.valoracion }}</span>
-                        </div>
-                        <p>{{ c.texto }}</p>
-                        <small>{{ c.experiencia.titulo }} · {{ c.fecha|date:"d/m/Y" }}</small>
-                    </div>
-                    {% empty %}
-                    <p class="text-muted">Aún no tienes opiniones.</p>
-                    {% endfor %}
-                </div>
-            </div>
-        </div>
-
     </div>
 </section>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
 <script>
-    dona('dona-ingresos',
-        [{% for a in actividades %}'{{ a.titulo|escapejs }}',{% endfor %}],
-        [{% for a in actividades %}{{ a.ingresos|default:0 }},{% endfor %}],
-        ['#c32d36', '#126a7c', '#e0a100', '#198754', '#5aa9c4', '#f08a5d', '#04182a', '#8a96a0']);
+    {% if seccion == 'ventas' %}
+    lineas('grafico-meses',
+        [{% for nombre, total in meses %}'{{ nombre }}',{% endfor %}],
+        [{% for nombre, total in meses %}{{ total }},{% endfor %}]);
+    {% elif seccion == 'cupos' %}
     dona('dona-cupos',
         [{% for nombre, cantidad in cupos %}'{{ nombre }}',{% endfor %}],
         [{% for nombre, cantidad in cupos %}{{ cantidad }},{% endfor %}],
         ['#c32d36', '#e3e7ea']);
+    {% elif seccion == 'opiniones' %}
+    dona('dona-notas',
+        [{% for nota, cantidad in notas %}'{{ nota }} estrella{{ nota|pluralize }}',{% endfor %}],
+        [{% for nota, cantidad in notas %}{{ cantidad }},{% endfor %}],
+        ['#198754', '#5aa9c4', '#e0a100', '#f08a5d', '#c32d36']);
+    {% else %}
+    dona('dona-ingresos',
+        [{% for a in actividades %}'{{ a.titulo|escapejs }}',{% endfor %}],
+        [{% for a in actividades %}{{ a.ingresos|default:0 }},{% endfor %}],
+        ['#c32d36', '#126a7c', '#e0a100', '#198754', '#5aa9c4', '#f08a5d', '#04182a', '#8a96a0']);
+    {% endif %}
 </script>
 {% endblock content %}

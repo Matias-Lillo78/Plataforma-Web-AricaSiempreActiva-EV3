@@ -2,74 +2,125 @@
 {% load crispy_forms_tags %}
 
 {% block content %}
-<section class="form-act-contenedor">
+<section class="portada detalle-cabecera">
     <div class="container">
-        <a href="{% url 'mis-actividades' %}" class="detalle-volver mb-3 d-inline-block"><i class="bi bi-arrow-left"></i> Mis actividades</a>
+        <a href="{% url 'mis-actividades' %}" class="detalle-volver"><i class="bi bi-arrow-left"></i> Mis actividades</a>
+        <span class="calendario-etiqueta"><i class="bi bi-patch-check"></i> Gremio verificado</span>
+        <h1 class="catalogo-titulo">{{ accion }} actividad</h1>
+        <p class="catalogo-texto">Completa los datos y tu actividad aparecerá en el catálogo para los turistas.</p>
+    </div>
+</section>
 
-        <div class="row g-0 form-act-marco">
-            <div class="col-lg-4">
-                <div class="form-act-lateral">
-                    <span class="form-act-etiqueta">Gremio verificado</span>
-                    <h1>{{ accion }} actividad</h1>
-                    <p>Completa los datos y tu actividad aparecerá en el catálogo para los turistas.</p>
+<section class="detalle-cuerpo est-cuerpo">
+    <div class="container">
+        <form method="post" enctype="multipart/form-data" class="form-actividad">
+            {% csrf_token %}
+            <div class="row justify-content-center">
+                <div class="col-lg-9">
 
-                    <div class="form-act-item">
-                        <i class="bi bi-pencil-square"></i>
-                        <div><strong>Título y descripción</strong><br><small>Qué se hace, dónde y qué llevar.</small></div>
-                    </div>
-                    <div class="form-act-item">
-                        <i class="bi bi-tags"></i>
-                        <div><strong>Categorías</strong><br><small>Puedes elegir varias con Ctrl.</small></div>
-                    </div>
-                    <div class="form-act-item">
-                        <i class="bi bi-calendar-event"></i>
-                        <div><strong>Día, horario y lugar</strong><br><small>Para que los turistas sepan cuándo y dónde llegar.</small></div>
-                    </div>
-                    <div class="form-act-item">
-                        <i class="bi bi-cash-coin"></i>
-                        <div><strong>Precio</strong><br><small>Si es $0, se muestra como Gratis.</small></div>
-                    </div>
-                    <div class="form-act-item">
-                        <i class="bi bi-image"></i>
-                        <div><strong>Foto</strong><br><small>Horizontal y luminosa.</small></div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-lg-8">
-                <form method="post" enctype="multipart/form-data" class="form-act">
-                    {% csrf_token %}
-                    {{ form.titulo|as_crispy_field }}
-                    {{ form.descripcion|as_crispy_field }}
-
-                    <div class="row g-4">
-                        <div class="col-md-6">{{ form.categorias|as_crispy_field }}</div>
-                        <div class="col-md-6">{{ form.imagen|as_crispy_field }}</div>
+                    <!-- 1. Informacion -->
+                    <div class="est-panel h-auto mb-4">
+                        <h5 class="form-paso"><span>1</span> Información</h5>
+                        {{ form.titulo|as_crispy_field }}
+                        {{ form.descripcion|as_crispy_field }}
+                        <div class="row g-4">
+                            <div class="col-md-6">{{ form.categorias|as_crispy_field }}</div>
+                            <div class="col-md-6">{{ form.imagen|as_crispy_field }}</div>
+                        </div>
                     </div>
 
-                    <div class="row g-4">
-                        <div class="col-md-4">{{ form.fecha|as_crispy_field }}</div>
-                        <div class="col-md-4">{{ form.hora|as_crispy_field }}</div>
-                        <div class="col-md-4">{{ form.cupo_maximo|as_crispy_field }}</div>
+                    <!-- 2. Fecha y horarios -->
+                    <div class="est-panel h-auto mb-4">
+                        <h5 class="form-paso"><span>2</span> Fecha y horarios</h5>
+                        <div class="row g-4">
+                            <div class="col-md-4">
+                                {{ form.fecha|as_crispy_field }}
+                                <!-- aviso que se muestra si eligen un dia que ya paso -->
+                                <p id="aviso-fecha" class="aviso-fecha d-none">
+                                    <i class="bi bi-exclamation-circle-fill"></i> Esa fecha ya pasó. Elige hoy o un día futuro.
+                                </p>
+                            </div>
+                            <div class="col-md-8">
+                                <label class="form-label">Horarios*</label>
+                                <div id="lista-horarios" class="horarios-editar">
+                                    {% for h in horarios %}
+                                    <div class="horario-fila">
+                                        <input type="time" name="horarios" value="{{ h }}" class="form-control">
+                                        <button type="button" onclick="this.parentElement.remove()" title="Quitar"><i class="bi bi-x-lg"></i></button>
+                                    </div>
+                                    {% empty %}
+                                    <div class="horario-fila">
+                                        <input type="time" name="horarios" class="form-control" required>
+                                        <button type="button" onclick="this.parentElement.remove()" title="Quitar"><i class="bi bi-x-lg"></i></button>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                                <button type="button" class="btn-agregar-horario" onclick="agregarHorario()">
+                                    <i class="bi bi-plus-lg"></i> Agregar horario
+                                </button>
+                                {% if error_horarios %}
+                                    <p class="text-danger small mt-2 mb-0">Agrega al menos un horario.</p>
+                                {% endif %}
+                            </div>
+                        </div>
                     </div>
 
-                    <div class="row g-4">
-                        <div class="col-md-6">{{ form.precio|as_crispy_field }}</div>
-                        <div class="col-md-6">{{ form.lugar|as_crispy_field }}</div>
+                    <!-- 3. Precio y cupos -->
+                    <div class="est-panel h-auto mb-4">
+                        <h5 class="form-paso"><span>3</span> Precio y cupos</h5>
+                        <div class="row g-4">
+                            <div class="col-md-6">{{ form.precio|as_crispy_field }}</div>
+                            <div class="col-md-6">{{ form.cupo_maximo|as_crispy_field }}</div>
+                        </div>
                     </div>
 
-                    {{ form.latitud }}
-                    {{ form.longitud }}
-                    <p class="fw-bold mb-1 mt-3">¿Dónde se realiza? <span class="fw-normal text-muted small">(opcional, si no marcas se usa la ubicación de tu local)</span></p>
-                    {% include 'sitio/_mapa_selector.html' with lat_field_id='id_latitud' lng_field_id='id_longitud' lugar_field_id='id_lugar' mapa_id='mapa-actividad' error=form.latitud.errors %}
+                    <!-- 4. Ubicacion -->
+                    <div class="est-panel h-auto mb-4">
+                        <h5 class="form-paso"><span>4</span> Ubicación <small>opcional</small></h5>
+                        {{ form.lugar }}
+                        {{ form.latitud }}
+                        {{ form.longitud }}
+                        {% include 'sitio/_mapa_selector.html' with lat_field_id='id_latitud' lng_field_id='id_longitud' lugar_field_id='id_lugar' mapa_id='mapa-actividad' error=form.latitud.errors %}
+                    </div>
 
-                    <div class="d-flex justify-content-end gap-2 mt-2">
+                    <div class="d-flex justify-content-end gap-3">
                         <a href="{% url 'mis-actividades' %}" class="btn btn-light btn-cancelar">Cancelar</a>
                         <button class="btn btn-ver" type="submit">{{ accion }} actividad</button>
                     </div>
-                </form>
+
+                </div>
             </div>
-        </div>
+        </form>
     </div>
 </section>
+
+<script>
+    // agrega un campo de hora nuevo a la lista de horarios
+    function agregarHorario() {
+        const fila = document.createElement('div');
+        fila.className = 'horario-fila';
+        fila.innerHTML = '<input type="time" name="horarios" class="form-control">' +
+            '<button type="button" onclick="this.parentElement.remove()" title="Quitar"><i class="bi bi-x-lg"></i></button>';
+        document.getElementById('lista-horarios').appendChild(fila);
+    }
+
+    // si la fecha ya paso, el navegador no deja enviar el formulario:
+    // ademas mostramos un aviso con notyf y un mensaje rojo debajo del campo
+    const campoFecha = document.getElementById('id_fecha');
+    const avisoFecha = document.getElementById('aviso-fecha');
+
+    campoFecha.addEventListener('invalid', function () {
+        if (campoFecha.validity.rangeUnderflow) {
+            campoFecha.classList.add('campo-error');
+            avisoFecha.classList.remove('d-none');
+            notyf.error('La fecha de la actividad no puede ser anterior a hoy');
+        }
+    });
+
+    // al cambiar la fecha se quita el aviso
+    campoFecha.addEventListener('input', function () {
+        campoFecha.classList.remove('campo-error');
+        avisoFecha.classList.add('d-none');
+    });
+</script>
 {% endblock content %}

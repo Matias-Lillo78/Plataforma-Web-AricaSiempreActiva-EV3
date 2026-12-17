@@ -1,0 +1,92 @@
+{% extends "sitio/base.html" %}
+{% load static %}
+
+{% block content %}
+
+<!-- Portada con foto -->
+<section class="destino-portada" style="background-image: url('{% static foto %}');">
+    <div class="container">
+        <span class="destino-etiqueta"><i class="bi bi-compass-fill"></i> ¿Qué hacer?</span>
+        <h1>{{ titulo }}</h1>
+        <p>{{ frase }}</p>
+    </div>
+</section>
+
+<!-- Accesos a los dos temas -->
+<nav class="destino-menu">
+    <div class="container">
+        {% for t in temas %}
+            <a href="#{{ t.id }}"><i class="bi {{ t.icono }}"></i> {{ t.nombre }}</a>
+        {% endfor %}
+    </div>
+</nav>
+
+{% for t in temas %}
+<section class="destino-seccion {% if forloop.last %}destino-beige{% endif %}" id="{{ t.id }}">
+    <div class="container">
+
+        <!-- encabezado del tema (y datos destacados si tiene) -->
+        <div class="row g-4 align-items-center mb-4">
+            <div class="{% if t.datos %}col-lg-6{% else %}col-12{% endif %}">
+                <div class="tema-encabezado">
+                    <span class="acceso-icono {{ t.color }}"><i class="bi {{ t.icono }}"></i></span>
+                    <div>
+                        <h2>{{ t.nombre }}</h2>
+                        <p>{{ t.texto }}</p>
+                    </div>
+                </div>
+            </div>
+            {% if t.datos %}
+            <div class="col-lg-6">
+                <div class="row g-3">
+                    {% for numero, texto in t.datos %}
+                    <div class="col-4">
+                        <div class="qhapaq-dato tema-dato"><strong>{{ numero }}</strong><span>{{ texto }}</span></div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- actividades del tema -->
+        {% if t.tarjetas %}
+        <div class="row g-4 justify-content-center">
+            {% for icono, nombre, texto in t.tarjetas %}
+            <div class="col-md-6 {% if t.tarjetas|length == 4 %}col-lg-3{% elif t.tarjetas|length == 2 %}col-lg-6{% else %}col-lg-4{% endif %}">
+                <div class="lugar-card">
+                    <span class="acceso-icono {{ t.color }}"><i class="bi {{ icono }}"></i></span>
+                    <h3>{{ nombre }}</h3>
+                    <p class="mb-0">{{ texto }}</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- etiquetas (ej: bailes del carnaval) -->
+        {% if t.etiquetas %}
+        <div class="zona-imperdibles tema-etiquetas">
+            <strong>Bailes que verás</strong>
+            {% for e in t.etiquetas %}<span><i class="bi bi-music-note"></i> {{ e }}</span>{% endfor %}
+        </div>
+        {% endif %}
+
+    </div>
+</section>
+{% endfor %}
+
+<!-- invitacion al catalogo -->
+<section class="destino-seccion">
+    <div class="container">
+        <a href="{% url 'lista-actividades' %}" class="tema-invitacion">
+            <div>
+                <h3>¿Quieres vivirlo con un guía?</h3>
+                <p>Reserva actividades con gremios verificados de la región.</p>
+            </div>
+            <span>Ver servicios turísticos <i class="bi bi-arrow-right"></i></span>
+        </a>
+    </div>
+</section>
+
+{% endblock content %}

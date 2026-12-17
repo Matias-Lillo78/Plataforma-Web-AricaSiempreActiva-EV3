@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Arica Siempre Activa{% endblock title %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-rbsA2VBKQhggwzxH7pPCaAqO46MgnOM80zW1RWuH61DGLwZJEdK2Kadq2F9CUG65" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-kenU1KFdBIe4zVF0s0G1M5b4hcpxyD9F7jL+jjXkk+Q2h455rYXK/7HAuoJl+0I4"
+        crossorigin="anonymous"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.2/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/notyf@3/notyf.min.css">
+    <!-- Vanilla DataTables (hoy se llama simple-datatables): paginacion y buscador en las tablas -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/simple-datatables@9.2.2/dist/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/simple-datatables@9.2.2/dist/umd/simple-datatables.js"></script>
+    {% load static %}
+    <link rel="stylesheet" href="{% static '/sitio/css/style.css' %}?v=6" />
+    <script>
+        // toda tabla con la clase "tabla-paginada" queda con paginas de 5 filas y buscador
+        document.addEventListener('DOMContentLoaded', function () {
+            document.querySelectorAll('.tabla-paginada').forEach(function (tabla) {
+                // si la tabla esta vacia (fila de "no hay datos") se deja como esta
+                if (tabla.querySelector('td[colspan]')) {
+                    return;
+                }
+                // lo que muestra la tabla (actividades, pagos...) viene en data-nombre
+                const nombre = tabla.dataset.nombre || 'filas';
+                new simpleDatatables.DataTable(tabla, {
+                    perPage: 5,
+                    perPageSelect: [5, 10, 20],
+                    sortable: false,
+                    labels: {
+                        placeholder: 'Buscar...',
+                        perPage: nombre + ' por página',
+                        noRows: 'No hay datos',
+                        noResults: 'No se encontraron resultados',
+                        info: 'Mostrando {end} de {rows} ' + nombre
+                    }
+                });
+            });
+        });
+
+        function dona(id, etiquetas, valores, colores) {
+            if (!document.getElementById(id)) {
+                return;
+            }
+            const centro = document.getElementById(id + '-centro');
+            const filas = document.querySelectorAll('#' + id + '-leyenda li');
+            const textoCentro = centro.innerHTML;
+            let total = 0;
+            for (const valor of valores) {
+                total = total + valor;
+            }
+
+            filas.forEach(function (fila, i) {
+                fila.querySelector('.dona-punto').style.background = colores[i];
+            });
+
+            if (total === 0) {
+                valores = [1];
+                colores = ['#eceff1'];
+            }
+
+            new Chart(document.getElementById(id), {
+                type: 'doughnut',
+                data: {
+                    labels: etiquetas,
+                    datasets: [{ data: valores, backgroundColor: colores, borderColor: '#fff', borderWidth: 3, hoverOffset: 14 }]
+                },
+                options: {
+                    cutout: '68%',
+                    layout: { padding: 14 },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: { enabled: false }
+                    },
+                    onHover: function (evento, partes) {
+                        if (partes.length > 0) {
+                            resaltar(partes[0].index);
+                        } else {
+                            quitar();
+                        }
+                    }
+                }
+            });
+
+            function resaltar(i) {
+                if (total === 0) {
+                    return;
+                }
+                centro.innerHTML = '<strong>' + Math.round(valores[i] * 100 / total) + '%</strong><span>' + etiquetas[i] + '</span>';
+                filas.forEach(function (fila) { fila.classList.remove('activa'); });
+                filas[i].classList.add('activa');
+            }
+
+            function quitar() {
+                centro.innerHTML = textoCentro;
+                filas.forEach(function (fila) { fila.classList.remove('activa'); });
+            }
+        }
+
+        function lineas(id, etiquetas, valores) {
+            const lienzo = document.getElementById(id);
+            if (!lienzo) {
+                return;
+            }
+            new Chart(lienzo, {
+                type: 'line',
+                data: {
+                    labels: etiquetas,
+                    datasets: [{
+                        data: valores,
+                        borderColor: '#c32d36',
+                        backgroundColor: 'rgba(195, 45, 54, .10)',
+                        fill: true,
+                        tension: .35,
+                        borderWidth: 3,
+                        pointRadius: 5,
+                        pointHoverRadius: 8,
+                        pointBackgroundColor: '#fff',
+                        pointBorderColor: '#c32d36',
+                        pointBorderWidth: 3
+                    }]
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#04182a',
+                            padding: 12,
+                            displayColors: false,
+                            callbacks: {
+                                label: function (item) {
+                                    return '$' + item.raw;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: { beginAtZero: true, border: { display: false }, grid: { color: '#f0f0f0' },
+                            ticks: { color: '#8a96a0', callback: function (valor) { return '$' + valor; } } },
+                        x: { border: { display: false }, grid: { display: false }, ticks: { color: '#4a5a68' } }
+                    }
+                }
+            });
+        }
+    </script>
+</head>
+
+<body>
+    <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom sticky-top py-2">
+        <div class="container">
+
+            <a class="navbar-brand" href="{% url 'home' %}">
+                <img src="{% static 'sitio/img/logoRojo.jpg' %}"
+                    alt="Arica Siempre Activa" class="logo-nav">
+            </a>
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                    data-bs-target="#menuPrincipal" aria-controls="menuPrincipal"
+                    aria-expanded="false" aria-label="Abrir menú">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="menuPrincipal">
+                <ul class="navbar-nav ms-lg-4 me-auto align-items-lg-center">
+
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">¿Dónde ir?</a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="#">Arica</a></li>
+                            <li><a class="dropdown-item" href="#">Valles</a></li>
+                            <li><a class="dropdown-item" href="#">Camarones</a></li>
+                            <li><a class="dropdown-item" href="#">Altiplano</a></li>
+                        </ul>
+                    </li>
+
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">¿Qué hacer?</a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="#">Aventura y Deporte</a></li>
+                            <li><a class="dropdown-item" href="#">Cultura y Carnaval</a></li>
+                            <li><a class="dropdown-item" href="#">Gastronomía y Clima</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="#">Eventos</a></li>
+                        </ul>
+                    </li>
+
+                    {% if not user.is_authenticated or user.perfil.rol.nombre == 'Turista' %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'lista-actividades' %}">Servicios turísticos</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'lista-experiencias' %}">Tu opinión</a>
+                    </li>
+                    {% endif %}
+
+                    {% if user.perfil.rol.nombre == 'Gremio' %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'mis-actividades' %}">Mis actividades</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'mis-experiencias' %}">Mis experiencias</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'estadisticas-gremio' %}"> Estadísticas</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'perfil-gremio' %}">Mi perfil</a>
+                    </li>
+                    {% elif user.perfil.rol.nombre == 'Turista' %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'ver-carrito' %}"> Carrito</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'mis-inscripciones' %}"> Mis inscripciones</a>
+                    </li>
+                    {% elif user.perfil.rol.nombre == 'Administrador' %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'panel' %}">Panel</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'estadisticas-admin' %}">Estadísticas</a>
+                    </li>
+                    {% endif %}
+
+                </ul>
+
+                {% if user.is_authenticated %}
+                    <span class="me-3">Hola, {{ user.username }}</span>
+                    <a class="btn-planifica mt-2 mt-lg-0" href="{% url 'logout' %}">Cerrar sesión</a>
+                {% else %}
+                    <a class="btn-planifica mt-2 mt-lg-0" href="{% url 'login' %}">Iniciar sesión</a>
+                {% endif %}
+            </div>
+
+        </div>
+    </nav>
+
+    <main>
+    {% block content %}
+    
+    {% endblock content %}        
+    </main>
+
+    <footer class="footer-sitio">
+        <div class="container">
+
+            <!-- Logos -->
+            <div class="footer-logos">
+                <a href="#">
+                    <img src="{% static 'sitio/img/logo_turismo.png' %}" alt="Arica Siempre Activa" class="logo-grande">
+                </a>
+                <a href="https://transformaturismo.cl/">
+                    <img src="{% static 'sitio/img/logo_transforma.png' %}" alt="Transforma Turismo">
+                </a>
+                <a href="https://www.corfo.gob.cl/sites/cpp/">
+                    <img src="{% static 'sitio/img/logo_corfo.png' %}" alt="Corfo">
+                </a>
+                <a href="https://gorearicayparinacota.cl/goreayp/site/edic/base/port/inicio.html">
+                    <img src="{% static 'sitio/img/logo_gore.png' %}" alt="Gobierno Regional de Arica y Parinacota">
+                </a>
+                <a href="https://www.facebook.com/corearicayparinacota/">
+                    <img src="{% static 'sitio/img/logo_core.png' %}" alt="Consejo Regional">
+                </a>
+                <a href="https://www.worldsurfcitiesnetwork.com/">
+                    <img src="{% static 'sitio/img/logo_wsc.png' %}" alt="World Surf Cities Network">
+                </a>
+            </div>
+
+            <!-- Columnas -->
+            <div class="row g-4 footer-columnas">
+                <div class="col-12 col-md-4">
+                    <h4 class="footer-titulo">CONTENIDO</h4>
+                    <a href="{% url 'home' %}">Inicio</a>
+                    <a href="{% url 'quienes_somos' %}">¿Quiénes somos?</a>
+                    <a href="#">Biblioteca digital</a>
+                    <a href="#">Boletines</a>
+                </div>
+                <div class="col-12 col-md-4">
+                    <h4 class="footer-titulo">ENLACES DE INTERÉS</h4>
+                    <a href="https://www.marcachile.cl/">Esto es Chile</a>
+                    <a href="https://chileestuyo.cl/">Chile es tuyo</a>
+                    <a href="https://chile.travel/">Chile.travel</a>
+                </div>
+                <div class="col-12 col-md-4">
+                    <h4 class="footer-titulo">SÍGUENOS</h4>
+                    <div class="footer-redes">
+                        <a href="https://www.instagram.com/aricasiempreactiva/" aria-label="Instagram"><i class="bi bi-instagram"></i></a>
+                        <a href="https://www.facebook.com/aricasiempreactiva" aria-label="Facebook"><i class="bi bi-facebook"></i></a>
+                        <a href="https://x.com/AricaSiempreAct" aria-label="X">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M12.6.75h2.454l-5.36 6.142L16 15.25h-4.937l-3.867-5.07-4.425 5.07H.316l5.733-6.57L0 .75h5.063l3.495 4.633L12.601.75Zm-.86 13.028h1.36L4.323 2.145H2.865z"/></svg>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Línea final -->
+            <p class="footer-copy">© 2026 Arica Siempre Activa · Región de Arica y Parinacota</p>
+        </div>
+    </footer>
+
+
+    <script src="https://cdn.jsdelivr.net/npm/notyf@3/notyf.min.js"></script>
+    <script>
+        const notyf = new Notyf({
+            duration: 4000,
+            position: { x: 'right', y: 'top' }
+        });
+        {% for message in messages %}
+            {% if message.level_tag == 'success' %}
+                notyf.success("{{ message|escapejs }}");
+            {% else %}
+                notyf.error("{{ message|escapejs }}");
+            {% endif %}
+        {% endfor %}
+    </script>
+    
+</body>
+
+</html>
