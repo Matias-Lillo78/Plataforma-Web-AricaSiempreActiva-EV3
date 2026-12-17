@@ -1,44 +1,57 @@
 {% extends 'sitio/base.html' %}
-
+{% load static %}
 {% block content %}
-<section class="container py-5">
-    <h1 class="mb-4">Completa tu pago</h1>
-    <div class="row g-4">
+<section class="portada detalle-cabecera">
+    <div class="container">
+        <span class="calendario-etiqueta"><i class="bi bi-credit-card"></i> Pago</span>
+        <h1 class="catalogo-titulo">Completa tu pago</h1>
+        <p class="catalogo-texto">Revisa tu pedido y paga de forma segura con Webpay.</p>
+    </div>
+</section>
+<section class="detalle-cuerpo">
+    <div class="container">
+        <div class="row g-4">
 
-        <div class="col-lg-7">
-            <div class="card card-body shadow-sm">
-                <h4>Resumen</h4>
-                <table class="table align-middle">
-                    {% for item in items %}
-                    <tr>
-                        <td>{{ item.actividad.titulo }}<br><small class="text-muted">{{ item.actividad.fecha }} · {{ item.cantidad }} persona(s)</small></td>
-                        <td class="text-end">${{ item.sub_total }}</td>
-                    </tr>
-                    {% endfor %}
-                </table>
-                <h4 class="text-end">Total: ${{ total }}</h4>
-            </div>
-        </div>
-
-        <div class="col-lg-5">
-            <div class="card card-body shadow-sm">
-                <div class="d-flex align-items-center gap-3 border rounded p-3 mb-3">
-                    <span class="badge bg-danger fs-5">W</span>
-                    <div>
-                        <strong>Webpay Plus</strong><br>
-                        <small class="text-muted">Ambiente de prueba: no se cobra dinero real</small>
+            <div class="col-lg-7">
+                <h5 class="fw-bold mb-3">Tu pedido</h5>
+                {% for item in items %}
+                <div class="carrito-item">
+                    {% if item.actividad.imagen %}<img src="{{ item.actividad.imagen.url }}" class="carrito-foto" alt="">{% else %}<img src="{% static 'sitio/img/morro.jpg' %}" class="carrito-foto" alt="">{% endif %}
+                    <div class="carrito-info">
+                        <h5>{{ item.actividad.titulo }}</h5>
+                        <small class="text-muted d-block"><i class="bi bi-calendar-event"></i> {{ item.actividad.fecha }}{% if item.horario %} · <strong class="text-dark">{{ item.horario.hora|time:"H:i" }} hrs</strong>{% endif %}</small>
+                        <small class="text-muted d-block"><i class="bi bi-people"></i> {{ item.cantidad }} persona(s) × ${{ item.actividad.precio }}</small>
                     </div>
+                    <div class="carrito-sub">${{ item.sub_total }}</div>
                 </div>
-                <p class="d-flex justify-content-between fs-5"><span>Total a pagar</span><strong>${{ total }}</strong></p>
-
-                <form method="post">
-                    {% csrf_token %}
-                    <button type="submit" class="btn btn-success w-100"><i class="bi bi-lock-fill"></i> Pagar con Webpay</button>
-                </form>
-                <small class="text-muted mt-3">La inscripción solo se confirma cuando el pago es aprobado.</small>
+                {% endfor %}
+                <a href="{% url 'ver-carrito' %}" class="detalle-volver"><i class="bi bi-arrow-left"></i> Volver al carrito</a>
             </div>
-        </div>
 
+            <div class="col-lg-5">
+                <div class="detalle-card carrito-resumen">
+                    <h5 class="fw-bold mb-3">Medio de pago</h5>
+                    <div class="pago-webpay">
+                        <span class="pago-webpay-logo">W</span>
+                        <div>
+                            <strong>Webpay Plus</strong>
+                            <small class="text-muted d-block">Débito, crédito o prepago</small>
+                        </div>
+                    </div>
+                    <small class="text-muted"><i class="bi bi-info-circle"></i> Ambiente de prueba: no se cobra dinero real</small>
+                    <hr class="my-4">
+                    <div class="d-flex justify-content-between align-items-end mb-3">
+                        <strong>Total a pagar</strong><span class="act-precio">${{ total }}</span>
+                    </div>
+                    <form method="post">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-ver w-100"><i class="bi bi-lock-fill"></i> Pagar con Webpay</button>
+                    </form>
+                    <small class="text-muted d-block text-center mt-2"><i class="bi bi-shield-check"></i> La inscripción solo se confirma cuando el pago es aprobado.</small>
+                </div>
+            </div>
+
+        </div>
     </div>
 </section>
 {% endblock content %}
