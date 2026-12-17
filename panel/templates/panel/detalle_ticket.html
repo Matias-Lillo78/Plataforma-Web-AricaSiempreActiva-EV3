@@ -2,77 +2,88 @@
 {% load static %}
 {% block content %}
 <section class="portada detalle-cabecera">
-    <div class="container">
-        <a href="{% url 'estadisticas-admin' %}" class="detalle-volver"><i class="bi bi-arrow-left"></i> Volver a estadísticas</a>
-        <span class="calendario-etiqueta"><i class="bi bi-receipt"></i> Ganancias</span>
-        <h1 class="catalogo-titulo">Ticket promedio</h1>
-        <p class="catalogo-texto">Cuánto se paga en cada compra y comparación de precios entre actividades.</p>
+    <div class="container d-flex flex-wrap justify-content-between align-items-end gap-3">
+        <div>
+            <span class="calendario-etiqueta"><i class="bi bi-bar-chart"></i> Visión global</span>
+            <h1 class="catalogo-titulo">Estadísticas de la plataforma</h1>
+            <p class="catalogo-texto">Elige una opción del menú para ver su detalle.</p>
+        </div>
+        <span class="est-fecha"><i class="bi bi-calendar3"></i> Datos al {% now "d/m/Y" %}</span>
     </div>
 </section>
 
 <section class="detalle-cuerpo est-cuerpo">
     <div class="container">
-        <div class="row g-4 mb-5">
-            <div class="col-sm-6 col-lg-3">
-                <div class="est-dato">
-                    <span class="est-icono icono-azul"><i class="bi bi-receipt"></i></span>
-                    <small>Ticket promedio</small>
-                    <strong>${{ ticket }}</strong>
-                    <span class="est-nota">Por cada pago</span>
-                </div>
+        <div class="row g-4">
+            <div class="col-lg-3">
+                {% include 'panel/menu_estadisticas.html' with activo='ticket' %}
             </div>
-            <div class="col-sm-6 col-lg-3">
-                <div class="est-dato">
-                    <span class="est-icono icono-verde"><i class="bi bi-arrow-up-circle"></i></span>
-                    <small>Pago más alto</small>
-                    <strong>${{ mas_alto.monto|default:0 }}</strong>
-                    <span class="est-nota">{{ mas_alto.inscripcion.actividad.titulo|default:"—" }}</span>
+            <div class="col-lg-9 est-contenido">
+                <h2 class="est-seccion">Ticket promedio</h2>
+                <p class="est-intro">Cuánto se paga en cada compra y comparación de precios entre actividades.</p>
+                <div class="row g-4 mb-5">
+                    <div class="col-sm-6 col-lg-3">
+                        <div class="est-dato">
+                            <span class="est-icono icono-azul"><i class="bi bi-receipt"></i></span>
+                            <small>Ticket promedio</small>
+                            <strong>${{ ticket }}</strong>
+                            <span class="est-nota">Por cada pago</span>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-lg-3">
+                        <div class="est-dato">
+                            <span class="est-icono icono-verde"><i class="bi bi-arrow-up-circle"></i></span>
+                            <small>Pago más alto</small>
+                            <strong>${{ mas_alto.monto|default:0 }}</strong>
+                            <span class="est-nota">{{ mas_alto.inscripcion.actividad.titulo|default:"—" }}</span>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-lg-3">
+                        <div class="est-dato">
+                            <span class="est-icono icono-coral"><i class="bi bi-arrow-down-circle"></i></span>
+                            <small>Pago más bajo</small>
+                            <strong>${{ mas_bajo.monto|default:0 }}</strong>
+                            <span class="est-nota">{{ mas_bajo.inscripcion.actividad.titulo|default:"—" }}</span>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-lg-3">
+                        <div class="est-dato">
+                            <span class="est-icono icono-amarillo"><i class="bi bi-tag"></i></span>
+                            <small>Precio promedio</small>
+                            <strong>${{ precio_promedio|floatformat:0 }}</strong>
+                            <span class="est-nota">Por persona, entre actividades</span>
+                        </div>
+                    </div>
                 </div>
-            </div>
-            <div class="col-sm-6 col-lg-3">
-                <div class="est-dato">
-                    <span class="est-icono icono-coral"><i class="bi bi-arrow-down-circle"></i></span>
-                    <small>Pago más bajo</small>
-                    <strong>${{ mas_bajo.monto|default:0 }}</strong>
-                    <span class="est-nota">{{ mas_bajo.inscripcion.actividad.titulo|default:"—" }}</span>
-                </div>
-            </div>
-            <div class="col-sm-6 col-lg-3">
-                <div class="est-dato">
-                    <span class="est-icono icono-amarillo"><i class="bi bi-tag"></i></span>
-                    <small>Precio promedio</small>
-                    <strong>${{ precio_promedio|floatformat:0 }}</strong>
-                    <span class="est-nota">Por persona, entre actividades</span>
-                </div>
-            </div>
-        </div>
 
-        <div class="est-panel">
-            <h5>Comparación de precios por actividad</h5>
-            <div class="table-responsive">
-                <table class="table align-middle est-tabla mb-0">
-                    <thead>
-                        <tr><th>Actividad</th><th style="width: 30%">Precio por persona</th><th>Ticket promedio</th><th>Personas por compra</th><th class="text-end">Compras</th></tr>
-                    </thead>
-                    <tbody>
-                        {% for a in actividades %}
-                        <tr>
-                            <td><strong>{{ a.titulo }}</strong><br><small class="text-muted">{{ a.gremio }}</small></td>
-                            <td>
-                                <div class="d-flex align-items-center gap-2">
-                                    <div class="progress flex-grow-1"><div class="progress-bar est-barra-azul" style="width: {% widthratio a.precio mayor_precio 100 %}%"></div></div>
-                                    <strong>${{ a.precio }}</strong>
-                                </div>
-                            </td>
-                            <td>{% if a.ticket %}${{ a.ticket|floatformat:0 }}{% else %}—{% endif %}</td>
-                            <td>{% if a.personas %}{{ a.personas|floatformat:1 }}{% else %}—{% endif %}</td>
-                            <td class="text-end">{{ a.compras }}</td>
-                        </tr>
-                        {% empty %}
-                        <tr><td colspan="5" class="text-muted">No hay actividades.</td></tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
+                <div class="est-panel">
+                    <h5>Comparación de precios por actividad</h5>
+                    <div class="table-responsive">
+                        <table class="table align-middle est-tabla mb-0 tabla-paginada" data-nombre="actividades">
+                            <thead>
+                                <tr><th>Actividad</th><th style="width: 30%">Precio por persona</th><th>Ticket promedio</th><th>Personas por compra</th><th class="text-end">Compras</th></tr>
+                            </thead>
+                            <tbody>
+                                {% for a in actividades %}
+                                <tr>
+                                    <td><strong>{{ a.titulo }}</strong><br><small class="text-muted">{{ a.gremio }}</small></td>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <div class="progress flex-grow-1"><div class="progress-bar est-barra-azul" style="width: {% widthratio a.precio mayor_precio 100 %}%"></div></div>
+                                            <strong>${{ a.precio }}</strong>
+                                        </div>
+                                    </td>
+                                    <td>{% if a.ticket %}${{ a.ticket|floatformat:0 }}{% else %}—{% endif %}</td>
+                                    <td>{% if a.personas %}{{ a.personas|floatformat:1 }}{% else %}—{% endif %}</td>
+                                    <td class="text-end">{{ a.compras }}</td>
+                                </tr>
+                                {% empty %}
+                                <tr><td colspan="5" class="text-muted">No hay actividades.</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
