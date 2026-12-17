@@ -1,20 +1,25 @@
 from django import forms
-from .models import Certificacion
+from .models import Gremio
 
 
-class CertificacionForm(forms.ModelForm):
+class DatosGremioForm(forms.ModelForm):
     class Meta:
-        model = Certificacion
-        fields = ['antecedentes', 'certificado_vigencia', 'patente_comercial', 'poliza_seguro']
+        model = Gremio
+        fields = ['nombre_empresa', 'contacto', 'sitio_web']
         labels = {
-            'antecedentes': 'Antecedentes (RUT empresa, años de experiencia...)',
-            'certificado_vigencia': 'Certificado de vigencia',
-            'patente_comercial': 'Patente comercial',
-            'poliza_seguro': 'Póliza de responsabilidad civil',
+            'nombre_empresa': 'Nombre del gremio',
+            'contacto': 'Teléfono o correo de contacto',
+            'sitio_web': 'Sitio web o red social',
         }
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        for campo in ['certificado_vigencia', 'patente_comercial', 'poliza_seguro']:
-            self.fields[campo].required = True
-            self.fields[campo].widget.attrs['accept'] = '.pdf'
+
+class UbicacionGremioForm(forms.ModelForm):
+    class Meta:
+        model = Gremio
+        fields = ['direccion', 'latitud', 'longitud']
+        labels = {'direccion': 'Dirección'}
+        widgets = {
+            'latitud': forms.HiddenInput(),
+            'longitud': forms.HiddenInput(),
+        }
+
