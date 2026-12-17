@@ -9,9 +9,10 @@
             <h2>¡Pago aprobado!</h2>
             <p>Tu cupo quedó reservado en:</p>
             <ul class="list-group mb-3 text-start">
-                {% for item in items %}
+                {% for p in pagos %}
                     <li class="list-group-item d-flex justify-content-between">
-                        {{ item.actividad.titulo }} ({{ item.cantidad }} persona/s) <span>${{ item.sub_total }}</span>
+                        <span>{{ p.inscripcion.actividad.titulo }}{% if p.inscripcion.horario %} · {{ p.inscripcion.horario.hora|time:"H:i" }} hrs{% endif %} ({{ p.inscripcion.cantidad }} persona/s)</span>
+                        <span>${{ p.monto }}</span>
                     </li>
                 {% endfor %}
             </ul>
@@ -22,6 +23,7 @@
             <i class="bi bi-x-circle-fill text-danger" style="font-size: 3.5rem;"></i>
             <p class="text-danger fw-bold mt-2 mb-1">PAGO NO COMPLETADO</p>
             <h2>No pudimos procesar tu pago</h2>
+            {% if motivo %}<p class="fw-bold">{{ motivo }}</p>{% endif %}
             <p>No se realizó ningún cargo. Tus actividades siguen en el carrito.</p>
             <a href="{% url 'pagar' %}" class="btn btn-primary">Reintentar pago</a>
             <a href="{% url 'ver-carrito' %}" class="btn btn-outline-secondary mt-2">Volver al carrito</a>

@@ -11,7 +11,8 @@ from transbank.common.options import WebpayOptions
 from transbank.common.integration_commerce_codes import IntegrationCommerceCodes
 from transbank.common.integration_api_keys import IntegrationApiKeys
 from transbank.common.integration_type import IntegrationType
-from catalogo.models import Actividad
+from transbank.error.transbank_error import TransbankError
+from catalogo.models import Actividad, Horario
 from .models import Carrito, ItemCarrito, Inscripcion, Pago
 
 def _carrito_del_usuario(request):
@@ -22,8 +23,46 @@ def _item_del_usuario(request, item_id):
     return get_object_or_404(ItemCarrito, id=item_id, carrito__usuario=request.user.perfil)
 
 def _webpay():
+    # ambiente de integracion de Transbank: es de prueba, no se cobra dinero real
     return Transaction(WebpayOptions(IntegrationCommerceCodes.WEBPAY_PLUS,
                        IntegrationApiKeys.WEBPAY, IntegrationType.TEST))
+
+def _actividad_sin_cupos(compra):
+    # una actividad puede estar varias veces (con distintos horarios),
+    # por eso se suman todas las personas de cada actividad antes de revisar los cupos
+    personas = {}
+    for c in compra:
+        personas[c['actividad']] = personas.get(c['actividad'], 0) + c['cantidad']
+    for actividad_id, cantidad in personas.items():
+        actividad = Actividad.objects.get(pk=actividad_id)
+        if cantidad > actividad.cupo_maximo:
+            return actividad
+    return None
+
+def _confirmar_compra(perfil, compra, codigo):
+    # crea las inscripciones y los pagos, y descuenta los cupos
+    for c in compra:
+        actividad = Actividad.objects.get(pk=c['actividad'])
+        horario = Horario.objects.filter(pk=c['horario']).first()
+        inscripcion = Inscripcion.objects.create(
+            turista=perfil, actividad=actividad, horario=horario,
+            cantidad=c['cantidad'], estado='Confirmada',
+        )
+        Pago.objects.create(inscripcion=inscripcion, monto=c['monto'], estado='Aprobado', codigo_transaccion=codigo)
+        actividad.cupo_maximo -= c['cantidad']
+        actividad.save()
+
+def _pago_aprobado(request, perfil, codigo):
+    pagos = Pago.objects.filter(codigo_transaccion=codigo, inscripcion__turista=perfil)
+    total = 0
+    for p in pagos:
+        total += p.monto
+    return render(request, 'carrito/resultado_pago.html', {
+        'aprobado': True, 'pagos': pagos, 'total': total, 'codigo': codigo,
+    })
+
+def _pago_rechazado(request, motivo=''):
+    return render(request, 'carrito/resultado_pago.html', {'aprobado': False, 'motivo': motivo})
 
 @login_required
 def ver_carrito(request):
@@ -35,6 +74,7 @@ def ver_carrito(request):
 
 @login_required
 def mis_inscripciones(request):
+    
     inscripciones = Inscripcion.objects.filter(turista=request.user.perfil).order_by('-id')
     total = 0
     for i in inscripciones:
@@ -55,8 +95,14 @@ def agregar_carrito(request, id):
         messages.error(request, 'No hay cupos')
         return redirect('lista-actividades')
 
+    # horario elegido por el turista (si la actividad tiene horarios)
+    horario = actividad.horarios.filter(pk=request.POST.get('horario') or 0).first()
+    if actividad.horarios.exists() and horario is None:
+        messages.error(request, 'Elige un horario para la actividad')
+        return redirect('detalle-actividad', actividad.id)
+
     carrito = _carrito_del_usuario(request)
-    item, creado = ItemCarrito.objects.get_or_create(carrito=carrito, actividad=actividad)
+    item, creado = ItemCarrito.objects.get_or_create(carrito=carrito, actividad=actividad, horario=horario)
 
     if not creado:
         if item.cantidad < actividad.cupo_maximo:
@@ -98,64 +144,78 @@ def pagar(request):
     total = carrito.total()
 
     if request.method == 'POST':
+        # lo que se va a comprar (se guarda en la sesion mientras el turista paga en Webpay)
+        compra = []
         for item in items:
-            if item.cantidad > item.actividad.cupo_maximo:
-                messages.error(request, f'No quedan cupos suficientes en {item.actividad}')
-                return redirect('ver-carrito')
+            compra.append({
+                'item': item.id, 'actividad': item.actividad_id, 'horario': item.horario_id,
+                'cantidad': item.cantidad, 'monto': item.sub_total(),
+            })
+
+        sin_cupos = _actividad_sin_cupos(compra)
+        if sin_cupos:
+            messages.error(request, f'No quedan cupos suficientes en {sin_cupos}')
+            return redirect('ver-carrito')
+
+        # actividades gratis: no pasan por Webpay (no acepta montos en 0)
+        if total == 0:
+            codigo = 'GRATIS-' + uuid.uuid4().hex[:8]
+            _confirmar_compra(request.user.perfil, compra, codigo)
+            carrito.items.all().delete()
+            return _pago_aprobado(request, request.user.perfil, codigo)
 
         orden = uuid.uuid4().hex[:26]
-        request.session[orden] = [[i.actividad_id, i.cantidad, i.sub_total()] for i in items]
-        r = _webpay().create(orden, str(request.user.id), total,
-                             request.build_absolute_uri(reverse('retorno-pago')))
-        return redirect(f"{r['url']}?token_ws={r['token']}")
+        request.session[orden] = compra
+        try:
+            respuesta = _webpay().create(orden, str(request.user.id), total,
+                                         request.build_absolute_uri(reverse('retorno-pago')))
+        except TransbankError:
+            messages.error(request, 'No se pudo conectar con Webpay. Intenta nuevamente.')
+            return redirect('pagar')
+        # Webpay pide que el token se envie por POST: la plantilla lo hace sola
+        return render(request, 'carrito/ir_a_webpay.html', {'url': respuesta['url'], 'token': respuesta['token']})
 
     return render(request, 'carrito/pagar.html', {'items': items, 'total': total})
 
-def _aprobado(request, items, total, codigo):
-    return render(request, 'carrito/resultado_pago.html', {
-        'aprobado': True, 'items': items, 'total': total, 'codigo': codigo})
-
 @csrf_exempt
 def retorno_pago(request):
+    # Webpay vuelve aqui despues de pagar (o si el turista anula el pago)
     datos = request.POST or request.GET
-    fallo = lambda: render(request, 'carrito/resultado_pago.html', {'aprobado': False})
     token = datos.get('token_ws')
     if not token or 'TBK_TOKEN' in datos or not request.user.is_authenticated:
-        return fallo()
+        return _pago_rechazado(request)
 
-    orden = _webpay().status(token)['buy_order']
     perfil = request.user.perfil
-    compra = request.session.get(orden)
+    try:
+        orden = _webpay().status(token)['buy_order']
+    except TransbankError:
+        return _pago_rechazado(request)
 
-    if not compra:  # recarga de una compra ya registrada
-        pagos = Pago.objects.filter(codigo_transaccion=orden, inscripcion__turista=perfil)
-        if not pagos:
-            return fallo()
-        items = [ItemCarrito(actividad=p.inscripcion.actividad,
-                             cantidad=p.inscripcion.cantidad) for p in pagos]
-        return _aprobado(request, items, sum(p.monto for p in pagos), orden)
+    compra = request.session.get(orden)
+    if not compra:
+        # el turista recargo la pagina de un pago ya registrado
+        if Pago.objects.filter(codigo_transaccion=orden, inscripcion__turista=perfil).exists():
+            return _pago_aprobado(request, perfil, orden)
+        return _pago_rechazado(request)
 
     with transaction.atomic():
-        items = []
-        for act_id, cant, monto in compra:
-            act = Actividad.objects.select_for_update().get(pk=act_id)
-            if cant > act.cupo_maximo:
-                return fallo()  # sin commit no se cobra
-            items.append((ItemCarrito(actividad=act, cantidad=cant), monto))
+        # se revisan los cupos otra vez: si alguien compro mientras tanto, no se cobra
+        sin_cupos = _actividad_sin_cupos(compra)
+        if sin_cupos:
+            del request.session[orden]
+            return _pago_rechazado(request, f'Se agotaron los cupos de {sin_cupos}.')
 
-        r = _webpay().commit(token)
-        if r['status'] != 'AUTHORIZED' or r['response_code'] != 0:
-            return fallo()
+        try:
+            respuesta = _webpay().commit(token)
+        except TransbankError:
+            return _pago_rechazado(request)
+        if respuesta['status'] != 'AUTHORIZED' or respuesta['response_code'] != 0:
+            del request.session[orden]
+            return _pago_rechazado(request)
 
-        for item, monto in items:
-            ins = Inscripcion.objects.create(turista=perfil, actividad=item.actividad,
-                                             cantidad=item.cantidad, estado='Confirmada')
-            Pago.objects.create(inscripcion=ins, monto=monto, estado='Aprobado',
-                                codigo_transaccion=orden)
-            item.actividad.cupo_maximo -= item.cantidad
-            item.actividad.save()
-        ItemCarrito.objects.filter(carrito__usuario=perfil,
-                                   actividad_id__in=[c[0] for c in compra]).delete()
+        _confirmar_compra(perfil, compra, orden)
+        ids = [c['item'] for c in compra]
+        ItemCarrito.objects.filter(id__in=ids, carrito__usuario=perfil).delete()
 
     del request.session[orden]
-    return _aprobado(request, [i for i, _ in items], r['amount'], orden)
+    return _pago_aprobado(request, perfil, orden)

@@ -1,27 +1,43 @@
+from datetime import date
 from django import forms
 from .models import Actividad, Categoria
 
 class ActividadForm(forms.ModelForm):
     class Meta:
         model = Actividad
-        fields = ['titulo', 'descripcion', 'categorias', 'fecha', 'hora', 'lugar', 'precio', 'cupo_maximo', 'imagen', 'latitud', 'longitud']
+        # los horarios se guardan aparte (pueden ser varios)
+        fields = ['titulo', 'descripcion', 'categorias', 'fecha', 'precio', 'cupo_maximo', 'imagen', 'lugar', 'latitud', 'longitud']
         widgets = {
+            'descripcion': forms.Textarea(attrs={'rows': 4}),
             'fecha': forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d'),
-            'hora': forms.TimeInput(attrs={'type': 'time'}, format='%H:%M'),
-            'lugar': forms.TextInput(attrs={'placeholder': 'Ej: Playa Chinchorro, sector norte'}),
+            # el lugar lo completa solo el buscador del mapa
+            'lugar': forms.HiddenInput(),
             'latitud': forms.HiddenInput(),
             'longitud': forms.HiddenInput(),
         }
         labels = {
+            'titulo': 'Título',
+            'descripcion': 'Descripción',
+            'categorias': 'Categorías (Ctrl para elegir varias)',
             'fecha': 'Día',
-            'hora': 'Horario',
-            'lugar': 'Lugar',
+            'precio': 'Precio por persona',
+            'cupo_maximo': 'Cupos',
+            'imagen': 'Foto',
         }
-        help_texts = {
-            'categorias': 'Mantén presionada la tecla Ctrl para elegir más de una.',
-            'hora': 'Hora de inicio de la actividad.',
-            'lugar': 'Nombre o referencia del lugar (se completa solo al buscar en el mapa, puedes editarlo).',
-        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # el calendario no deja elegir dias que ya pasaron
+        self.fields['fecha'].widget.attrs['min'] = date.today().isoformat()
+
+    def clean_fecha(self):
+        fecha = self.cleaned_data['fecha']
+        # al editar se puede dejar la misma fecha que ya tenia la actividad
+        if self.instance.pk and fecha == self.instance.fecha:
+            return fecha
+        if fecha < date.today():
+            raise forms.ValidationError('La fecha no puede ser anterior a hoy')
+        return fecha
 
 class CategoriaForm(forms.ModelForm):
     class Meta:

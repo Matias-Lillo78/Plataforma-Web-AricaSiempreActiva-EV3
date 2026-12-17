@@ -1,0 +1,19 @@
+{% extends 'sitio/base.html' %}
+
+{% block content %}
+<!-- Webpay pide recibir el token por POST: este formulario se envia solo -->
+<section class="container py-5 text-center" style="max-width: 520px;">
+    <div class="card card-body shadow-sm p-5">
+        <div class="spinner-border text-danger mx-auto mb-3" role="status"></div>
+        <h4>Te estamos llevando a Webpay...</h4>
+        <p class="text-muted">Si no pasa nada en unos segundos, presiona el botón.</p>
+        <form method="post" action="{{ url }}" id="form-webpay">
+            <input type="hidden" name="token_ws" value="{{ token }}">
+            <button type="submit" class="btn btn-success w-100"><i class="bi bi-lock-fill"></i> Ir a Webpay</button>
+        </form>
+    </div>
+</section>
+<script>
+    document.getElementById('form-webpay').submit();
+</script>
+{% endblock content %}

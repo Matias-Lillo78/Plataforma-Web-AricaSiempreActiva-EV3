@@ -1,5 +1,5 @@
 {% extends 'sitio/base.html' %}
-{% load static %}
+{% load static l10n %}
 
 {% block content %}
 <section class="portada detalle-cabecera">
@@ -22,62 +22,105 @@
 
 <section class="detalle-cuerpo">
     <div class="container">
+        {% with lat=actividad.latitud|default:actividad.gremio.latitud lng=actividad.longitud|default:actividad.gremio.longitud %}
         <div class="row g-4 g-lg-5">
 
-            <div class="col-lg-7">
+            <!-- columna izquierda: foto, descripcion, datos y mapa -->
+            <div class="col-lg-8">
                 {% if actividad.imagen %}
                     <img src="{{ actividad.imagen.url }}" class="detalle-foto" alt="{{ actividad.titulo }}">
                 {% else %}
                     <img src="{% static 'sitio/img/morro.jpg' %}" class="detalle-foto" alt="Imagen por defecto">
                 {% endif %}
 
-                <h2 class="detalle-subtitulo">Sobre la actividad</h2>
-                <p class="portada-texto">{{ actividad.descripcion }}</p>
-            </div>
-
-            <div class="col-lg-5">
-                <div class="detalle-card">
-                    <small>Precio por persona</small>
-                    <p class="detalle-precio">${{ actividad.precio }}</p>
-
-                    <div class="detalle-dato">
+                <div class="detalle-datos">
+                    <div class="detalle-dato-caja">
                         <span class="acceso-icono icono-coral"><i class="bi bi-calendar-event"></i></span>
-                        <div><small>Día</small><strong>{{ actividad.fecha }}</strong></div>
+                        <div><small>Día</small><strong>{{ actividad.fecha|date:"j M Y" }}</strong></div>
                     </div>
-                    {% if actividad.hora %}
-                    <div class="detalle-dato">
-                        <span class="acceso-icono icono-coral"><i class="bi bi-clock"></i></span>
-                        <div><small>Horario</small><strong>{{ actividad.hora|time:"H:i" }} hrs</strong></div>
-                    </div>
-                    {% endif %}
-                    {% if actividad.lugar %}
-                    <div class="detalle-dato">
-                        <span class="acceso-icono icono-azul"><i class="bi bi-geo-alt-fill"></i></span>
-                        <div><small>Lugar</small><strong>{{ actividad.lugar }}</strong></div>
-                    </div>
-                    {% endif %}
-                    <div class="detalle-dato">
+                    <div class="detalle-dato-caja">
                         <span class="acceso-icono icono-azul"><i class="bi bi-people-fill"></i></span>
                         <div><small>Cupos</small><strong>{{ actividad.cupo_maximo }} personas</strong></div>
                     </div>
-                    <div class="detalle-dato">
-                        <span class="acceso-icono icono-amarillo"><i class="bi bi-compass-fill"></i></span>
-                        <div><small>Categorías</small><strong>{{ actividad.categorias.all|join:", " }}</strong></div>
+                    <div class="detalle-dato-caja">
+                        <span class="acceso-icono icono-amarillo"><i class="bi bi-clock-fill"></i></span>
+                        <div><small>Horarios</small><strong>{{ actividad.horarios.count }} al día</strong></div>
                     </div>
+                </div>
+
+                <!-- descripcion en tarjeta -->
+                <div class="sobre-card">
+                    <div class="sobre-titulo">
+                        <span class="acceso-icono icono-coral"><i class="bi bi-info-circle-fill"></i></span>
+                        <h2 class="detalle-subtitulo m-0">Sobre la actividad</h2>
+                    </div>
+                    <p class="sobre-texto">{{ actividad.descripcion|linebreaksbr }}</p>
+                </div>
+
+            </div>
+
+            <!-- columna derecha: tarjeta de reserva y mapa (se quedan fijos al bajar) -->
+            <div class="col-lg-4">
+                <div class="detalle-lateral">
+                <div class="detalle-card">
+                    <small>Precio por persona</small>
+                    <p class="detalle-precio">{% if actividad.precio %}${{ actividad.precio }}{% else %}Gratis{% endif %}</p>
 
                     {% if user.perfil.rol.nombre == 'Turista' and actividad.cupo_maximo > 0 %}
-                        <a href="{% url 'agregar-carrito' actividad.id %}" class="btn btn-ver w-100 mt-3">
-                            <i class="bi bi-cart-plus"></i> Agregar al carrito
-                        </a>
-                    {% elif not user.is_authenticated %}
-                        <a href="{% url 'login' %}" class="btn btn-ver w-100 mt-3">Inicia sesión para reservar</a>
+                        <!-- el turista elige el horario como en el cine -->
+                        <form method="post" action="{% url 'agregar-carrito' actividad.id %}">
+                            {% csrf_token %}
+                            {% if actividad.horarios.all %}
+                                <small>Elige tu horario</small>
+                                <div class="horarios-cine">
+                                    {% for h in actividad.horarios.all %}
+                                    <label class="horario-cine">
+                                        <input type="radio" name="horario" value="{{ h.id }}" {% if forloop.first %}checked{% endif %}>
+                                        <span>{{ h.hora|time:"H:i" }}<small>hrs</small></span>
+                                    </label>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                            <button class="btn btn-ver w-100"><i class="bi bi-cart-plus"></i> Agregar al carrito</button>
+                        </form>
+                        <p class="detalle-nota"><i class="bi bi-shield-check"></i> Pago seguro con Webpay</p>
+                    {% else %}
+                        {% if actividad.horarios.all %}
+                            <small>Horarios</small>
+                            <div class="horarios-cine">
+                                {% for h in actividad.horarios.all %}
+                                <div class="horario-cine"><span>{{ h.hora|time:"H:i" }}<small>hrs</small></span></div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                        {% if not user.is_authenticated %}
+                            <a href="{% url 'login' %}" class="btn btn-ver w-100">Inicia sesión para reservar</a>
+                        {% endif %}
                     {% endif %}
+                </div>
 
-                    {% include 'sitio/_mapa_visor.html' with lat=actividad.latitud|default:actividad.gremio.latitud lng=actividad.longitud|default:actividad.gremio.longitud mapa_id='mapa-actividad-detalle' %}
+                    {% if lat and lng %}
+                    <div class="detalle-mapa">
+                        {% include 'sitio/_mapa_visor.html' with lat=lat lng=lng mapa_id='mapa-actividad-detalle' alto=190 %}
+                        <!-- cuadro con la direccion del punto de encuentro -->
+                        <div class="detalle-mapa-info">
+                            <span class="acceso-icono icono-coral"><i class="bi bi-geo-alt-fill"></i></span>
+                            <div>
+                                <small>Punto de encuentro</small>
+                                <strong>
+                                    {% if actividad.lugar %}{{ actividad.lugar|truncatechars:70 }}
+                                    {% elif actividad.gremio.direccion %}{{ actividad.gremio.direccion }}
+                                    {% else %}{{ actividad.gremio.nombre_empresa }}{% endif %}
+                                </strong>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
                 </div>
             </div>
 
         </div>
+        {% endwith %}
     </div>
 </section>
 {% endblock content %}
