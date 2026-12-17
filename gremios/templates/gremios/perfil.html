@@ -1,0 +1,171 @@
+{% extends 'sitio/base.html' %}
+{% load static %}
+{% load crispy_forms_tags %}
+
+{% block content %}
+<section class="portada detalle-cabecera">
+    <div class="container">
+        <div class="perfil-cabecera">
+            <span class="perfil-avatar">{{ gremio.nombre_empresa|slice:":2"|upper }}</span>
+            <div>
+                <h1 class="catalogo-titulo mb-1">{{ gremio.nombre_empresa }}</h1>
+                <div class="perfil-sub">
+                    {% if verificado %}
+                        <span class="perfil-estado estado-verde"><i class="bi bi-patch-check-fill"></i> Gremio verificado</span>
+                    {% else %}
+                        <span class="perfil-estado estado-gris"><i class="bi bi-hourglass-split"></i> Sin verificar</span>
+                    {% endif %}
+                    <span><i class="bi bi-person"></i> {{ user.username }}</span>
+                    <span><i class="bi bi-calendar3"></i> Miembro desde {{ user.date_joined|date:"F Y" }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="detalle-cuerpo est-cuerpo">
+    <div class="container">
+        <div class="row g-4">
+
+            <!-- Menu lateral -->
+            <div class="col-lg-3">
+                <nav class="menu-est">
+                    <a href="?seccion=resumen" class="{% if seccion == 'resumen' %}activo{% endif %}">
+                        <i class="bi bi-grid"></i> Resumen
+                    </a>
+                    <a href="?seccion=datos" class="{% if seccion == 'datos' %}activo{% endif %}">
+                        <i class="bi bi-shop"></i> Datos del gremio
+                    </a>
+                    <a href="?seccion=ubicacion" class="{% if seccion == 'ubicacion' %}activo{% endif %}">
+                        <i class="bi bi-geo-alt"></i> Ubicación
+                        {% if not verificado %}<i class="bi bi-lock-fill ms-auto"></i>{% endif %}
+                    </a>
+                </nav>
+            </div>
+
+            <!-- Contenido de la seccion elegida -->
+            <div class="col-lg-9 est-contenido">
+
+                {% if seccion == 'ubicacion' %}
+                <h2 class="est-seccion">Ubicación</h2>
+
+                    {% if verificado %}
+                    <p class="est-intro">Los turistas verán esta dirección en el mapa de inicio y en tus actividades.</p>
+                    <div class="est-panel">
+                        <form method="post" class="form-actividad">
+                            {% csrf_token %}
+                            {{ ubicacion_form.direccion|as_crispy_field }}
+                            {{ ubicacion_form.latitud }}
+                            {{ ubicacion_form.longitud }}
+                            {% include 'sitio/_mapa_selector.html' with lat_field_id='id_latitud' lng_field_id='id_longitud' lugar_field_id='id_direccion' mapa_id='mapa-perfil' error=ubicacion_form.latitud.errors %}
+                            <div class="text-end">
+                                <button type="submit" class="btn btn-ver px-4"><i class="bi bi-check2"></i> Guardar ubicación</button>
+                            </div>
+                        </form>
+                    </div>
+                    {% else %}
+                    <!-- bloqueado: solo los gremios verificados pueden poner su ubicacion -->
+                    <div class="est-panel perfil-bloqueado">
+                        <span class="perfil-candado"><i class="bi bi-lock-fill"></i></span>
+                        <h4>Disponible cuando tu gremio esté verificado</h4>
+                        <p>Así los turistas solo ven en el mapa direcciones de gremios confiables.</p>
+
+                        <div class="perfil-pasos">
+                            <div class="perfil-paso {% if solicitud %}hecho{% endif %}">
+                                <span>1</span> Envía tu solicitud
+                            </div>
+                            <div class="perfil-paso {% if solicitud.estado_solicitud == 'Aprobada' %}hecho{% endif %}">
+                                <span>2</span> El administrador la revisa
+                            </div>
+                            <div class="perfil-paso">
+                                <span>3</span> Agrega tu dirección
+                            </div>
+                        </div>
+
+                        {% if solicitud.estado_solicitud == 'Pendiente' %}
+                            <span class="perfil-estado estado-amarillo"><i class="bi bi-hourglass-split"></i> Tu solicitud está en revisión</span>
+                        {% else %}
+                            <a href="{% url 'solicitar-certificacion' %}" class="btn btn-ver px-4">
+                                <i class="bi bi-patch-check"></i> {% if solicitud.estado_solicitud == 'Observada' %}Corregir solicitud{% else %}Solicitar verificación{% endif %}
+                            </a>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+
+                {% elif seccion == 'datos' %}
+                <h2 class="est-seccion">Datos del gremio</h2>
+                <p class="est-intro">Esta información aparece en tus actividades.</p>
+                <div class="est-panel">
+                    <form method="post" class="form-actividad">
+                        {% csrf_token %}
+                        {{ datos_form.nombre_empresa|as_crispy_field }}
+                        <div class="row g-4">
+                            <div class="col-md-6">{{ datos_form.contacto|as_crispy_field }}</div>
+                            <div class="col-md-6">{{ datos_form.sitio_web|as_crispy_field }}</div>
+                        </div>
+                        <div class="text-end">
+                            <button type="submit" class="btn btn-ver px-4"><i class="bi bi-check2"></i> Guardar cambios</button>
+                        </div>
+                    </form>
+                </div>
+
+                {% else %}
+                <h2 class="est-seccion">Resumen</h2>
+                <p class="est-intro">Cómo está tu gremio en la plataforma.</p>
+
+                <div class="row g-4 mb-4">
+                    <div class="col-md-4">
+                        <div class="est-dato">
+                            <span class="est-icono icono-coral"><i class="bi bi-compass"></i></span>
+                            <small>Actividades publicadas</small>
+                            <strong>{{ total_actividades }}</strong>
+                            <a href="{% url 'mis-actividades' %}" class="est-nota">Ver mis actividades</a>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="est-dato">
+                            <span class="est-icono {% if verificado %}icono-verde{% else %}icono-amarillo{% endif %}"><i class="bi bi-patch-check"></i></span>
+                            <small>Verificación</small>
+                            <strong>{% if verificado %}Aprobada{% elif solicitud.estado_solicitud == 'Pendiente' %}En revisión{% else %}Pendiente{% endif %}</strong>
+                            <span class="est-nota">{% if verificado %}Sello de confianza activo{% else %}Aún sin sello de confianza{% endif %}</span>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="est-dato">
+                            <span class="est-icono icono-azul"><i class="bi bi-geo-alt"></i></span>
+                            <small>Ubicación</small>
+                            <strong>{% if gremio.latitud %}En el mapa{% else %}Sin ubicación{% endif %}</strong>
+                            <a href="?seccion=ubicacion" class="est-nota">{% if gremio.latitud %}Cambiar ubicación{% else %}Agregar ubicación{% endif %}</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="est-panel">
+                    <h5 class="mb-3">Información del gremio</h5>
+                    <div class="perfil-fila">
+                        <span class="acceso-icono icono-coral"><i class="bi bi-shop"></i></span>
+                        <div><small>Nombre</small><strong>{{ gremio.nombre_empresa }}</strong></div>
+                    </div>
+                    <div class="perfil-fila">
+                        <span class="acceso-icono icono-azul"><i class="bi bi-telephone"></i></span>
+                        <div><small>Contacto</small><strong>{{ gremio.contacto|default:"Sin contacto" }}</strong></div>
+                    </div>
+                    <div class="perfil-fila">
+                        <span class="acceso-icono icono-amarillo"><i class="bi bi-globe"></i></span>
+                        <div><small>Sitio web</small><strong>{{ gremio.sitio_web|default:"Sin sitio web" }}</strong></div>
+                    </div>
+                    <div class="perfil-fila">
+                        <span class="acceso-icono icono-coral"><i class="bi bi-geo-alt"></i></span>
+                        <div><small>Dirección</small><strong>{{ gremio.direccion|default:"Sin dirección" }}</strong></div>
+                    </div>
+                    <div class="text-end mt-3">
+                        <a href="?seccion=datos" class="btn btn-ver px-4"><i class="bi bi-pencil"></i> Editar datos</a>
+                    </div>
+                </div>
+                {% endif %}
+
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock content %}
