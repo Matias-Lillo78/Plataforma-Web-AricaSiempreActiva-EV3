@@ -2,61 +2,72 @@
 {% load static %}
 {% block content %}
 <section class="portada detalle-cabecera">
-    <div class="container">
-        <a href="{% url 'estadisticas-admin' %}" class="detalle-volver"><i class="bi bi-arrow-left"></i> Volver a estadísticas</a>
-        <span class="calendario-etiqueta"><i class="bi bi-people"></i> Comunidad</span>
-        <h1 class="catalogo-titulo">Turistas registrados</h1>
-        <p class="catalogo-texto">Cuántos turistas compran y cuánto ha gastado cada uno.</p>
+    <div class="container d-flex flex-wrap justify-content-between align-items-end gap-3">
+        <div>
+            <span class="calendario-etiqueta"><i class="bi bi-bar-chart"></i> Visión global</span>
+            <h1 class="catalogo-titulo">Estadísticas de la plataforma</h1>
+            <p class="catalogo-texto">Elige una opción del menú para ver su detalle.</p>
+        </div>
+        <span class="est-fecha"><i class="bi bi-calendar3"></i> Datos al {% now "d/m/Y" %}</span>
     </div>
 </section>
 
 <section class="detalle-cuerpo est-cuerpo">
     <div class="container">
-        <div class="row g-4 mb-5">
-            <div class="col-md-4">
-                <div class="est-dato">
-                    <span class="est-icono icono-azul"><i class="bi bi-people"></i></span>
-                    <small>Turistas registrados</small>
-                    <strong>{{ total }}</strong>
-                    <span class="est-nota">En toda la plataforma</span>
-                </div>
+        <div class="row g-4">
+            <div class="col-lg-3">
+                {% include 'panel/menu_estadisticas.html' with activo='turistas' %}
             </div>
-            <div class="col-md-4">
-                <div class="est-dato">
-                    <span class="est-icono icono-verde"><i class="bi bi-bag-check"></i></span>
-                    <small>Con inscripciones</small>
-                    <strong>{{ con_compras }}</strong>
-                    <span class="est-nota">Han pagado al menos una actividad</span>
+            <div class="col-lg-9 est-contenido">
+                <h2 class="est-seccion">Turistas registrados</h2>
+                <p class="est-intro">Cuántos turistas compran y cuánto ha gastado cada uno.</p>
+                <div class="row g-4 mb-5">
+                    <div class="col-md-4">
+                        <div class="est-dato">
+                            <span class="est-icono icono-azul"><i class="bi bi-people"></i></span>
+                            <small>Turistas registrados</small>
+                            <strong>{{ total }}</strong>
+                            <span class="est-nota">En toda la plataforma</span>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="est-dato">
+                            <span class="est-icono icono-verde"><i class="bi bi-bag-check"></i></span>
+                            <small>Con inscripciones</small>
+                            <strong>{{ con_compras }}</strong>
+                            <span class="est-nota">Han pagado al menos una actividad</span>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="est-dato">
+                            <span class="est-icono icono-coral"><i class="bi bi-person-dash"></i></span>
+                            <small>Sin inscripciones</small>
+                            <strong>{{ sin_compras }}</strong>
+                            <span class="est-nota">Aún no compran</span>
+                        </div>
+                    </div>
                 </div>
-            </div>
-            <div class="col-md-4">
-                <div class="est-dato">
-                    <span class="est-icono icono-coral"><i class="bi bi-person-dash"></i></span>
-                    <small>Sin inscripciones</small>
-                    <strong>{{ sin_compras }}</strong>
-                    <span class="est-nota">Aún no compran</span>
-                </div>
-            </div>
-        </div>
 
-        <div class="est-panel">
-            <h5>Turistas</h5>
-            <div class="table-responsive">
-                <table class="table align-middle est-tabla mb-0">
-                    <thead><tr><th>Usuario</th><th>Inscripciones</th><th>Personas</th><th class="text-end">Total gastado</th></tr></thead>
-                    <tbody>
-                        {% for t in turistas %}
-                        <tr>
-                            <td class="fw-bold">{{ t.usuario.username }}</td>
-                            <td>{{ t.inscripciones }}</td>
-                            <td>{{ t.personas|default:0 }}</td>
-                            <td class="text-end fw-bold text-success">${{ t.gastado|default:0 }}</td>
-                        </tr>
-                        {% empty %}
-                        <tr><td colspan="4" class="text-muted">No hay turistas registrados.</td></tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
+                <div class="est-panel">
+                    <h5>Turistas</h5>
+                    <div class="table-responsive">
+                        <table class="table align-middle est-tabla mb-0 tabla-paginada" data-nombre="turistas">
+                            <thead><tr><th>Usuario</th><th>Inscripciones</th><th>Personas</th><th class="text-end">Total gastado</th></tr></thead>
+                            <tbody>
+                                {% for t in turistas %}
+                                <tr>
+                                    <td class="fw-bold">{{ t.usuario.username }}</td>
+                                    <td>{{ t.inscripciones }}</td>
+                                    <td>{{ t.personas|default:0 }}</td>
+                                    <td class="text-end fw-bold text-success">${{ t.gastado|default:0 }}</td>
+                                </tr>
+                                {% empty %}
+                                <tr><td colspan="4" class="text-muted">No hay turistas registrados.</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
             </div>
         </div>
     </div>

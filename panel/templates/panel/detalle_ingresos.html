@@ -2,80 +2,91 @@
 {% load static %}
 {% block content %}
 <section class="portada detalle-cabecera">
-    <div class="container">
-        <a href="{% url 'estadisticas-admin' %}" class="detalle-volver"><i class="bi bi-arrow-left"></i> Volver a estadísticas</a>
-        <span class="calendario-etiqueta"><i class="bi bi-cash-stack"></i> Ganancias</span>
-        <h1 class="catalogo-titulo">Ingresos totales</h1>
-        <p class="catalogo-texto">Todo lo que se ha vendido en la plataforma.</p>
+    <div class="container d-flex flex-wrap justify-content-between align-items-end gap-3">
+        <div>
+            <span class="calendario-etiqueta"><i class="bi bi-bar-chart"></i> Visión global</span>
+            <h1 class="catalogo-titulo">Estadísticas de la plataforma</h1>
+            <p class="catalogo-texto">Elige una opción del menú para ver su detalle.</p>
+        </div>
+        <span class="est-fecha"><i class="bi bi-calendar3"></i> Datos al {% now "d/m/Y" %}</span>
     </div>
 </section>
 
 <section class="detalle-cuerpo est-cuerpo">
     <div class="container">
-        <div class="row g-4 mb-5">
-            <div class="col-md-4">
-                <div class="est-dato">
-                    <span class="est-icono icono-verde"><i class="bi bi-cash-stack"></i></span>
-                    <small>Ingresos totales</small>
-                    <strong class="text-success">${{ ingresos }}</strong>
-                    <span class="est-nota">Desde el inicio</span>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="est-dato">
-                    <span class="est-icono icono-azul"><i class="bi bi-credit-card"></i></span>
-                    <small>Pagos aprobados</small>
-                    <strong>{{ total_pagos }}</strong>
-                    <span class="est-nota">Compras realizadas</span>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="est-dato">
-                    <span class="est-icono icono-amarillo"><i class="bi bi-trophy"></i></span>
-                    <small>Mejor mes del año</small>
-                    <strong>{{ mejor_mes.0 }}</strong>
-                    <span class="est-nota">${{ mejor_mes.1 }} vendidos</span>
-                </div>
-            </div>
-        </div>
-
         <div class="row g-4">
-            <div class="col-lg-5">
-                <div class="est-panel">
-                    <h5>Ingresos por gremio</h5>
-                    <div class="dona dona-dinero">
-                        <div class="dona-grafico">
-                            <canvas id="dona-ingresos"></canvas>
-                            <div class="dona-centro" id="dona-ingresos-centro"><strong>${{ ingresos }}</strong><span>en total</span></div>
+            <div class="col-lg-3">
+                {% include 'panel/menu_estadisticas.html' with activo='ingresos' %}
+            </div>
+            <div class="col-lg-9 est-contenido">
+                <h2 class="est-seccion">Ingresos totales</h2>
+                <p class="est-intro">Todo lo que se ha vendido en la plataforma.</p>
+                <div class="row g-4 mb-5">
+                    <div class="col-md-4">
+                        <div class="est-dato">
+                            <span class="est-icono icono-verde"><i class="bi bi-cash-stack"></i></span>
+                            <small>Ingresos totales</small>
+                            <strong class="text-success">${{ ingresos }}</strong>
+                            <span class="est-nota">Desde el inicio</span>
                         </div>
-                        <ul class="dona-leyenda" id="dona-ingresos-leyenda">
-                            {% for g in gremios %}
-                            <li><span class="dona-punto"></span><span class="dona-nombre">{{ g.nombre_empresa }}</span><strong>${{ g.total }}</strong></li>
-                            {% endfor %}
-                        </ul>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="est-dato">
+                            <span class="est-icono icono-azul"><i class="bi bi-credit-card"></i></span>
+                            <small>Pagos aprobados</small>
+                            <strong>{{ total_pagos }}</strong>
+                            <span class="est-nota">Compras realizadas</span>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="est-dato">
+                            <span class="est-icono icono-amarillo"><i class="bi bi-trophy"></i></span>
+                            <small>Mejor mes del año</small>
+                            <strong>{{ mejor_mes.0 }}</strong>
+                            <span class="est-nota">${{ mejor_mes.1 }} vendidos</span>
+                        </div>
                     </div>
                 </div>
-            </div>
-            <div class="col-lg-7">
-                <div class="est-panel">
-                    <h5>Pagos recientes</h5>
-                    <div class="table-responsive">
-                        <table class="table align-middle est-tabla mb-0">
-                            <thead><tr><th>Fecha</th><th>Turista</th><th>Actividad</th><th>Código</th><th class="text-end">Monto</th></tr></thead>
-                            <tbody>
-                                {% for p in pagos %}
-                                <tr>
-                                    <td>{{ p.fecha|date:"d/m/Y" }}</td>
-                                    <td>{{ p.inscripcion.turista.usuario.username }}</td>
-                                    <td>{{ p.inscripcion.actividad.titulo }}</td>
-                                    <td class="font-monospace small">{{ p.codigo_transaccion }}</td>
-                                    <td class="text-end fw-bold">${{ p.monto }}</td>
-                                </tr>
-                                {% empty %}
-                                <tr><td colspan="5" class="text-muted">Aún no hay pagos.</td></tr>
-                                {% endfor %}
-                            </tbody>
-                        </table>
+
+                <div class="row g-4">
+                    <div class="col-12">
+                        <div class="est-panel">
+                            <h5>Ingresos por gremio</h5>
+                            <div class="dona dona-dinero">
+                                <div class="dona-grafico">
+                                    <canvas id="dona-ingresos"></canvas>
+                                    <div class="dona-centro" id="dona-ingresos-centro"><strong>${{ ingresos }}</strong><span>en total</span></div>
+                                </div>
+                                <ul class="dona-leyenda" id="dona-ingresos-leyenda">
+                                    {% for g in gremios %}
+                                    <li><span class="dona-punto"></span><span class="dona-nombre">{{ g.nombre_empresa }}</span><strong>${{ g.total }}</strong></li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="est-panel">
+                            <h5>Pagos recientes</h5>
+                            <div class="table-responsive">
+                                <table class="table align-middle est-tabla mb-0 tabla-paginada" data-nombre="pagos">
+                                    <thead><tr><th>Fecha</th><th>Turista</th><th>Actividad</th><th>Código</th><th class="text-end">Monto</th></tr></thead>
+                                    <tbody>
+                                        {% for p in pagos %}
+                                        <tr>
+                                            <td>{{ p.fecha|date:"d/m/Y" }}</td>
+                                            <td>{{ p.inscripcion.turista.usuario.username }}</td>
+                                            <td>{{ p.inscripcion.actividad.titulo }}</td>
+                                            <td class="font-monospace small">{{ p.codigo_transaccion }}</td>
+                                            <td class="text-end fw-bold">${{ p.monto }}</td>
+                                        </tr>
+                                        {% empty %}
+                                        <tr><td colspan="5" class="text-muted">Aún no hay pagos.</td></tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
