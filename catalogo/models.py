@@ -41,3 +41,14 @@ class Actividad(models.Model):
 
     def __str__(self):
         return self.titulo
+
+class Horario(models.Model):
+    # cada actividad puede tener varios horarios (ej: 14:00, 16:30)
+    actividad = models.ForeignKey(Actividad, on_delete=models.CASCADE, related_name='horarios')
+    hora = models.TimeField()
+
+    class Meta:
+        ordering = ['hora']
+
+    def __str__(self):
+        return self.hora.strftime('%H:%M')
