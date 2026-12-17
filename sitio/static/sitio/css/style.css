@@ -599,11 +599,6 @@
     margin-top: 5rem;
 }
 
-/* Cuando esta es la última sección antes del footer, le damos el mismo aire abajo */
-.seccion-aire-cierre {
-    margin-bottom: 5rem;
-}
-
 
 /* ---------- Footer ---------- */
 
@@ -2366,6 +2361,11 @@ main {
 
 /* ===== Mapa de inicio: Actividades / Locales ===== */
 /* Misma paleta del resto del sitio: coral #c32d36, azul oscuro #04182a, gris #566573 */
+
+.mapa-seccion {
+    background: #f4f5f7;
+    padding: 4rem 0;
+}
 
 .mapa-encabezado {
     display: flex;
