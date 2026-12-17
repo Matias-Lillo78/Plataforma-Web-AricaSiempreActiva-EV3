@@ -1,0 +1,20 @@
+<!-- Menu lateral de estadisticas (se incluye en cada pagina con: include ... with activo='...') -->
+<nav class="menu-est">
+    <a href="{% url 'estadisticas-admin' %}" class="{% if activo == 'resumen' %}activo{% endif %}"><i class="bi bi-grid"></i> Resumen</a>
+
+    <span class="menu-est-grupo">Ganancias</span>
+    <a href="{% url 'detalle-semana' %}" class="{% if activo == 'semana' %}activo{% endif %}"><i class="bi bi-calendar-week"></i> Esta semana</a>
+    <a href="{% url 'detalle-mes' %}" class="{% if activo == 'mes' %}activo{% endif %}"><i class="bi bi-calendar-check"></i> Este mes</a>
+    <a href="{% url 'detalle-ingresos' %}" class="{% if activo == 'ingresos' %}activo{% endif %}"><i class="bi bi-cash-stack"></i> Ingresos totales</a>
+    <a href="{% url 'detalle-ticket' %}" class="{% if activo == 'ticket' %}activo{% endif %}"><i class="bi bi-receipt"></i> Ticket promedio</a>
+
+    <span class="menu-est-grupo">Comunidad</span>
+    <a href="{% url 'detalle-turistas' %}" class="{% if activo == 'turistas' %}activo{% endif %}"><i class="bi bi-people"></i> Turistas</a>
+    <a href="{% url 'detalle-gremios' %}" class="{% if activo == 'gremios' %}activo{% endif %}"><i class="bi bi-shop"></i> Gremios</a>
+    <a href="{% url 'detalle-actividades' %}" class="{% if activo == 'actividades' %}activo{% endif %}"><i class="bi bi-compass"></i> Actividades</a>
+    <a href="{% url 'detalle-valoraciones' %}" class="{% if activo == 'valoraciones' %}activo{% endif %}"><i class="bi bi-star"></i> Valoraciones</a>
+
+    <span class="menu-est-grupo">Plataforma</span>
+    <a href="{% url 'detalle-solicitudes' %}" class="{% if activo == 'solicitudes' %}activo{% endif %}"><i class="bi bi-patch-check"></i> Solicitudes</a>
+    <a href="{% url 'detalle-rankings' %}" class="{% if activo == 'rankings' %}activo{% endif %}"><i class="bi bi-trophy"></i> Rankings</a>
+</nav>

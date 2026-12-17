@@ -23,10 +23,7 @@ def registrarView(request):
                 perfil=perfil,
                 nombre_empresa=form.cleaned_data['nombre_empresa'],
                 contacto=form.cleaned_data['contacto'],
-                direccion=form.cleaned_data['direccion'],
                 sitio_web=form.cleaned_data['sitio_web'],
-                latitud=form.cleaned_data['latitud'],
-                longitud=form.cleaned_data['longitud'],
             )
         messages.success(request, 'Usuario creado')
         return redirect('login')

@@ -1,0 +1,86 @@
+{% extends 'sitio/base.html' %}
+{% load static %}
+{% block content %}
+<section class="portada detalle-cabecera">
+    <div class="container d-flex flex-wrap justify-content-between align-items-end gap-3">
+        <div>
+            <span class="calendario-etiqueta"><i class="bi bi-bar-chart"></i> Visión global</span>
+            <h1 class="catalogo-titulo">Estadísticas de la plataforma</h1>
+            <p class="catalogo-texto">Elige una opción del menú para ver su detalle.</p>
+        </div>
+        <span class="est-fecha"><i class="bi bi-calendar3"></i> Datos al {% now "d/m/Y" %}</span>
+    </div>
+</section>
+
+<section class="detalle-cuerpo est-cuerpo">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-3">
+                {% include 'panel/menu_estadisticas.html' with activo='rankings' %}
+            </div>
+            <div class="col-lg-9 est-contenido">
+                <h2 class="est-seccion">Rankings</h2>
+                <p class="est-intro">Lo que más se vende, los gremios que más ganan y lo mejor valorado.</p>
+                <div class="row g-4">
+                    <!-- Actividades con mas inscritos -->
+                    <div class="col-xl-6">
+                        <div class="est-panel">
+                            <div class="est-panel-titulo">
+                                <h5>Actividades con más inscritos</h5>
+                                <a href="{% url 'detalle-actividades' %}" class="est-ver">Ver todas <i class="bi bi-arrow-right"></i></a>
+                            </div>
+                            {% for a in top %}
+                            <div class="est-ranking">
+                                <span class="est-puesto">{{ forloop.counter }}</span>
+                                <div class="flex-grow-1"><strong>{{ a.titulo }}</strong><small>{{ a.gremio }}</small></div>
+                                <span class="est-valor">{{ a.personas }} <small>personas</small></span>
+                            </div>
+                            {% empty %}
+                            <p class="text-muted">Aún no hay inscripciones.</p>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <!-- Gremios que mas venden -->
+                    <div class="col-xl-6">
+                        <div class="est-panel">
+                            <div class="est-panel-titulo">
+                                <h5>Gremios con más ganancias</h5>
+                                <a href="{% url 'detalle-gremios' %}" class="est-ver">Ver todos <i class="bi bi-arrow-right"></i></a>
+                            </div>
+                            {% for g in top_gremios %}
+                            <div class="est-ranking">
+                                <span class="est-puesto">{{ forloop.counter }}</span>
+                                <div class="flex-grow-1"><strong>{{ g.nombre_empresa }}</strong><small>{% widthratio g.total ingresos 100 %}% de los ingresos</small></div>
+                                <span class="est-valor text-success">${{ g.total }}</span>
+                            </div>
+                            {% empty %}
+                            <p class="text-muted">Aún no hay ventas.</p>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <!-- Mejor valoradas -->
+                    <div class="col-12">
+                        <div class="est-panel">
+                            <div class="est-panel-titulo">
+                                <h5>Experiencias mejor valoradas</h5>
+                                <a href="{% url 'detalle-valoraciones' %}" class="est-ver">Ver todas <i class="bi bi-arrow-right"></i></a>
+                            </div>
+                            {% for e in mejor_valoradas %}
+                            <div class="est-ranking">
+                                <span class="est-puesto">{{ forloop.counter }}</span>
+                                <div class="flex-grow-1"><strong>{{ e.titulo }}</strong><small>{{ e.opiniones }} opiniones</small></div>
+                                <span class="est-valor"><img src="{% static 'sitio/img/blackstar.svg' %}" class="est-estrella" alt=""> {{ e.nota|floatformat:1 }}</span>
+                            </div>
+                            {% empty %}
+                            <p class="text-muted">Aún no hay opiniones.</p>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock content %}
